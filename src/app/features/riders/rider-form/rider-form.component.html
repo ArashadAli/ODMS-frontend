@@ -1,0 +1,150 @@
+<div class="flex h-full min-h-0 flex-col overflow-hidden bg-white">
+    <div class="flex shrink-0 items-center justify-between border-b border-gray-200 px-5 py-4">
+        <div>
+            <h2 class="text-lg font-bold text-[#163758]">
+                {{ drawerTitle }}
+            </h2>
+            <p class="mt-1 text-xs text-gray-500">
+                {{ drawerSubtitle }}
+            </p>
+        </div>
+        <button type="button" (click)="close.emit()" aria-label="Close drawer"
+            class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#163758]/30">
+            <i-lucide name="circle-x" [size]="20" [strokeWidth]="1.8"></i-lucide>
+        </button>
+    </div>
+    <div class="relative min-h-0 flex-1 overflow-y-auto">
+        <div *ngIf="loading" class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-white">
+            <div class="h-9 w-9 animate-spin rounded-full border-4 border-gray-200 border-t-[#163758]">
+            </div>
+            <p class="text-sm font-medium text-gray-500">
+                {{ mode === 'view' ? 'Loading rider details...' :
+                mode === 'edit' ? 'Loading rider information...' :
+                'Saving rider information...' }}
+            </p>
+        </div>
+        <div class="px-5 py-5" [class.invisible]="loading">
+            <form [formGroup]="riderForm" (ngSubmit)="submit()" class="space-y-5">
+                <div>
+                    <label class="mb-2 block text-sm font-medium text-gray-700">
+                        Profile Image
+                    </label>
+                    <app-image-upload [previewUrl]="existingImageUrl" [disabled]="mode === 'view' || loading"
+                        [maxSizeMB]="2" (fileSelected)="onImageSelected($event)">
+                    </app-image-upload>
+                </div>
+                <div>
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700">
+                        Name <span class="text-[#DC1D47]">*</span>
+                    </label>
+                    <input type="text" formControlName="name" placeholder="Enter rider name"
+                        class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-[#163758] focus:ring-1 focus:ring-[#163758] disabled:bg-gray-100" />
+                    <p *ngIf="isInvalid('name')" class="mt-1 text-xs text-red-500">
+                        {{ getErrorMessage('name') }}
+                    </p>
+                </div>
+                <div>
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700">
+                        Email <span class="text-[#DC1D47]">*</span>
+                    </label>
+                    <input type="email" formControlName="email" placeholder="Enter email"
+                        class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-[#163758] focus:ring-1 focus:ring-[#163758] disabled:bg-gray-100" />
+                    <p *ngIf="isInvalid('email')" class="mt-1 text-xs text-red-500">
+                        {{ getErrorMessage('email') }}
+                    </p>
+                </div>
+                <div>
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700">
+                        Mobile Number <span class="text-[#DC1D47]">*</span>
+                    </label>
+                    <input type="text" inputmode="numeric" maxlength="10" formControlName="mobile" placeholder="Enter mobile number"
+                        (input)="limitMobileLength($event)"
+                        class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-[#163758] focus:ring-1 focus:ring-[#163758] disabled:bg-gray-100" />
+                    <p *ngIf="isInvalid('mobile')" class="mt-1 text-xs text-red-500">
+                        {{ getErrorMessage('mobile') }}
+                    </p>
+                </div>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="mb-1.5 block text-sm font-medium text-gray-700">
+                            Vehicle Type <span class="text-[#DC1D47]">*</span>
+                        </label>
+                        <select formControlName="vehicle_type"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#163758] focus:ring-1 focus:ring-[#163758] disabled:bg-gray-100">
+                            <option value="">Select vehicle</option>
+                            <option value="bike">Bike</option>
+                            <option value="scooter">Scooter</option>
+                            <option value="car">Car</option>
+                            <option value="van">Van</option>
+                        </select>
+                        <p *ngIf="isInvalid('vehicle_type')" class="mt-1 text-xs text-red-500">
+                            Vehicle type is required
+                        </p>
+                    </div>
+                    <div>
+                        <label class="mb-1.5 block text-sm font-medium text-gray-700">
+                            Vehicle Number <span class="text-[#DC1D47]">*</span>
+                        </label>
+                        <input type="text" formControlName="vehicle_number" placeholder="e.g. HR01AB1234"
+                            class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm uppercase outline-none focus:border-[#163758] focus:ring-1 focus:ring-[#163758] disabled:bg-gray-100" />
+                        <p *ngIf="isInvalid('vehicle_number')" class="mt-1 text-xs text-red-500">
+                            Vehicle number is required
+                        </p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="mb-1.5 block text-sm font-medium text-gray-700">
+                            Status
+                        </label>
+                        <select formControlName="status"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#163758] focus:ring-1 focus:ring-[#163758] disabled:bg-gray-100">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="mb-1.5 block text-sm font-medium text-gray-700">
+                            Availability
+                        </label>
+                        <select formControlName="availability"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#163758] focus:ring-1 focus:ring-[#163758] disabled:bg-gray-100">
+                            <ng-container *ngIf="riderForm.get('status')?.value === 'active'">
+                                <option value="available">Available</option>
+                                <option value="busy">Busy</option>
+                            </ng-container>
+                            <ng-container *ngIf="riderForm.get('status')?.value === 'inactive'">
+                                <option value="unavailable">Unavailable</option>
+                            </ng-container>
+                        </select>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="flex shrink-0 flex-col-reverse gap-2 border-t border-gray-200 px-5 py-4 sm:flex-row sm:justify-end">
+        <button *ngIf="mode === 'create'" (click)="resetRider()"
+            class="w-full rounded-lg bg-[#DC1D47] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#c7193f] sm:w-auto">
+            Reset Rider
+        </button>
+        <button *ngIf="mode !== 'view'" (click)="submit()" [disabled]="loading"
+            class="w-full rounded-lg bg-[#DC1D47] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#c7193f] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">
+            {{ mode === 'create' ? 'Create Rider' : 'Update Rider' }}
+        </button>
+    </div>
+</div>
+
+<app-confirmation-dialog
+    [visible]="showConfirmation"
+    [title]="'Confirm Rider Creation'"
+    [message]="'Are you sure you want to create rider'"
+    [itemName]="riderForm.get('name')?.value ? '&quot;' + riderForm.get('name')?.value + '&quot;?' : '?'"
+    [confirmText]="'Yes, Create Rider'"
+    [cancelText]="'Cancel'"
+    [loading]="loading"
+    [loadingText]="'Creating...'"
+    [icon]="'help-circle'"
+    [showWarningText]="false"
+    (confirmed)="confirmCreateRider()"
+    (cancelled)="cancelConfirmation()">
+</app-confirmation-dialog>

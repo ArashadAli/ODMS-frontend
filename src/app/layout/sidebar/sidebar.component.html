@@ -1,0 +1,28 @@
+<aside
+  class="fixed top-[80px] bottom-0 left-0 z-40 bg-[#163758] px-2 py-5 flex flex-col justify-between transition-all duration-300 ease-in-out w-[240px] -translate-x-full lg:translate-x-0"
+  [ngClass]="sidebarExpanded ? 'lg:w-[240px]' : 'lg:w-[64px]'"
+  [class.translate-x-0]="sidebarOpen">
+  <nav class="flex flex-col gap-1.5">
+    <a routerLink="/dashboard" routerLinkActive="bg-[#DC1D47] text-white font-semibold"
+      [routerLinkActiveOptions]="{ exact: true }" (click)="closeOnMobile()"
+      class="flex items-center gap-3 rounded-lg px-3.5 py-3 text-sm font-medium text-[#dbe5ee] transition hover:bg-[#DC1D47] hover:text-white">
+      <i-lucide name="layout-dashboard" class="w-[22px] text-center text-lg" [size]="18"></i-lucide>
+      <span *ngIf="sidebarExpanded || sidebarOpen">Dashboard</span>
+    </a>
+    <a routerLink="/orders" routerLinkActive="bg-[#DC1D47] text-white font-semibold" (click)="closeOnMobile()"
+      class="flex items-center gap-3 rounded-lg px-3.5 py-3 text-sm font-medium text-[#dbe5ee] transition hover:bg-[#DC1D47] hover:text-white">
+      <i-lucide name="shopping-cart-icon" class="w-[22px] text-center text-lg" [size]="18"></i-lucide>
+      <span *ngIf="sidebarExpanded || sidebarOpen">Orders</span>
+    </a>
+    <a routerLink="/riders" routerLinkActive="bg-[#DC1D47] text-white font-semibold" (click)="closeOnMobile()"
+      class="flex items-center gap-3 rounded-lg px-3.5 py-3 text-sm font-medium text-[#dbe5ee] transition hover:bg-[#DC1D47] hover:text-white">
+      <i-lucide name="truck" class="w-[22px] text-center text-lg" [size]="18"></i-lucide>
+      <span *ngIf="sidebarExpanded || sidebarOpen">Riders</span>
+    </a>
+  </nav>
+
+</aside>
+
+
+<div *ngIf="sidebarOpen" class="fixed inset-0 top-[80px] z-30 bg-black/35 lg:hidden" (click)="closeSidebar.emit()">
+</div>

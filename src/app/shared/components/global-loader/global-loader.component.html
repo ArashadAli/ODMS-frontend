@@ -1,0 +1,12 @@
+<div
+  *ngIf="loading$ | async"
+  class="absolute inset-0 z-[1000] flex h-full w-full items-center justify-center bg-white/85">
+
+  <i-lucide
+    name="loader-circle"
+    [size]="45"
+    [strokeWidth]="3"
+    class="animate-spin text-[#163758]">
+  </i-lucide>
+
+</div>

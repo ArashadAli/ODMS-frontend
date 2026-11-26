@@ -1,0 +1,264 @@
+<div class="min-h-full bg-[#f6f8fb] p-4 text-[#163758] md:p-0 sm:p-0">
+  <app-breadcrumb></app-breadcrumb>
+  <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div>
+      <h2 class="text-2xl font-bold">Orders</h2>
+      <p class="mt-1 text-sm text-gray-500">
+        Manage orders, assign riders and update delivery status.
+      </p>
+    </div>
+    <div class="flex items-center gap-3">
+      <button type="button" (click)="toggleFilters()"
+        class="relative inline-flex items-center justify-center gap-2 rounded-lg bg-[#163758] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#122e49] focus:outline-none focus:ring-2 focus:ring-[#163758]/50 focus:ring-offset-2">
+        <i-lucide name="funnel-plus" [size]="18"></i-lucide>
+        <span>Filters</span>
+        <span *ngIf="activeFilterCount > 0"
+          class="absolute -top-2 -right-2 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#DC1D47] px-1 text-[11px] font-bold text-white shadow">
+          {{ activeFilterCount }}
+        </span>
+      </button>
+      <button type="button" (click)="openCreateOrder()"
+        class="inline-flex items-center justify-center gap-2 rounded-lg bg-[#DC1D47] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#c9183f] focus:outline-none focus:ring-2 focus:ring-[#DC1D47]/50 focus:ring-offset-2">
+        <i-lucide name="circle-plus" [size]="18"></i-lucide>
+        <span>Create Order</span>
+      </button>
+    </div>
+  </div>
+  <section *ngIf="showFilters" class="mb-5 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+    <div class="mb-4 flex items-center justify-between">
+      <div>
+        <h3 class="font-semibold">Filters</h3>
+        <p class="mt-1 text-xs text-gray-500">Find and organize orders.</p>
+      </div>
+      <button type="button" (click)="clearFilters()" class="text-sm font-semibold text-[#DC1D47] hover:underline">
+        Clear filters
+      </button>
+    </div>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div>
+        <label class="mb-1.5 block text-xs font-semibold text-gray-600">
+          Search
+        </label>
+        <input [(ngModel)]="filters.search" (input)="applyFilters()" placeholder="Order ID or customer or mobile"
+          class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-[#DC1D47] focus:ring-2 focus:ring-red-100" />
+      </div>
+      <div>
+        <label class="mb-1.5 block text-xs font-semibold text-gray-600">
+          Status
+        </label>
+        <select [(ngModel)]="filters.status" (change)="applyFilters()"
+          class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#DC1D47]">
+          <option value="">All Statuses</option>
+          <option value="pending">Pending</option>
+          <option value="assigned">Rider Assigned</option>
+          <option value="accepted">Accepted</option>
+          <option value="picked_up">Picked Up</option>
+          <option value="on_the_way">On The Way</option>
+          <option value="delivered">Delivered</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </div>
+      <div>
+        <label class="mb-1.5 block text-xs font-semibold text-gray-600">
+          Rider
+        </label>
+        <app-searchable-select
+          [items]="busyRiders"
+          [value]="filters.rider"
+          placeholder="All Riders"
+          searchPlaceholder="Search rider..."
+          [clearable]="true"
+          allOptionLabel="All Riders"
+          [loading]="loadingBusyRiders"
+          (open)="loadBusyRiders()"
+          (selected)="onFilterRiderChange($event)">
+        </app-searchable-select>
+      </div>
+      <div>
+        <label class="mb-1.5 block text-xs font-semibold text-gray-600">
+          Date
+        </label>
+        <input type="date" [(ngModel)]="filters.date" (change)="applyFilters()"
+          class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-[#DC1D47]" />
+      </div>
+      <div>
+        <label class="mb-1.5 block text-xs font-semibold text-gray-600">
+          Sort
+        </label>
+        <select [(ngModel)]="filters.sort" (change)="applyFilters()"
+          class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#DC1D47]">
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+        </select>
+      </div>
+    </div>
+  </section>
+  <div class="overflow-hidden rounded-xl bg-white shadow-sm">
+    <div class="overflow-x-auto min-h-[380px]">
+      <table class="w-full min-w-[1200px]">
+        <thead class="bg-[#163758]">
+          <tr>
+            <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-white">
+              Order ID
+            </th>
+            <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-white">
+              Customer
+            </th>
+            <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-white">
+              Item / Amount
+            </th>
+            <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-white">
+              Pickup
+            </th>
+            <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-white">
+              Delivery
+            </th>
+            <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-white">
+              Rider
+            </th>
+            <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-white">
+              Status
+            </th>
+            <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-white">
+              Action
+            </th>
+            <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-white">
+              Created Time
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          <tr *ngIf="loadingOrders">
+            <td colspan="9" class="px-5 py-12">
+              <div class="flex flex-col items-center justify-center gap-3">
+                <div class="h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-[#DC1D47]">
+                </div>
+                <p class="text-sm text-gray-500">Loading orders...</p>
+              </div>
+            </td>
+          </tr>
+          <ng-container *ngIf="!loadingOrders">
+            <tr *ngFor="let order of orders" class="border-b border-gray-100 transition hover:bg-gray-50/70">
+              <td class="px-5 py-4">
+                <span class="font-semibold">{{ order.order_id }}</span>
+              </td>
+
+              <td class="px-5 py-4">
+                <div class="flex flex-col gap-1">
+                  <span class="font-medium">{{ order.customer_name }}</span>
+                  <span class="text-xs text-gray-500">
+                    {{ order.customer_mobile }}
+                  </span>
+                </div>
+              </td>
+
+              <td class="px-5 py-4">
+                <div class="flex flex-col gap-1">
+                  <span>{{ order.order_item }}</span>
+                  <span class="font-semibold text-[#163758]">
+                    {{ order.amount | currency:'INR':'symbol':'1.2-2' }}
+                  </span>
+                </div>
+              </td>
+
+              <td class="px-5 py-4">
+                <span class="block max-w-40 truncate" [title]="order.pickup_address">
+                  {{ order.pickup_address }}
+                </span>
+              </td>
+
+              <td class="px-5 py-4">
+                <span class="block max-w-40 truncate" [title]="order.delivery_address">
+                  {{ order.delivery_address }}
+                </span>
+              </td>
+
+              <td class="px-5 py-4">
+                <ng-container *ngIf="order.rider_id; else assignRiderControl">
+                  <span class="font-medium">
+                    {{ order.rider_name || 'Assigned rider' }}
+                  </span>
+                </ng-container>
+
+                <ng-template #assignRiderControl>
+                  <app-searchable-select
+                    [items]="availableRiders"
+                    [placeholder]="loadingRiders ? 'Loading riders...' : 'Assign Rider'"
+                    searchPlaceholder="Search available rider..."
+                    size="sm"
+                    customClass="w-44"
+                    [disabled]="assigningOrderId === order.order_id"
+                    [loading]="loadingRiders && assigningOrderId !== order.order_id"
+                    (open)="loadAvailableRiders()"
+                    (selected)="assignRider(order, $event)">
+                  </app-searchable-select>
+                </ng-template>
+              </td>
+              <td class="px-5 py-4">
+                <ng-container *ngIf="order.status === 'delivered' || order.status === 'cancelled' || !order.next_statuses || order.next_statuses.length === 0; else statusDropdown">
+                  <span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold"
+                    [ngClass]="getStatusClass(order.status)">
+                    {{ formatStatusLabel(order.status) }}
+                  </span>
+                </ng-container>
+                <ng-template #statusDropdown>
+                  <select [ngModel]="order.status" (ngModelChange)="onStatusChange(order, $event)"
+                    [disabled]="updatingStatusOrderId === order.order_id"
+                    class="max-w-40 rounded-lg border border-gray-200 bg-white px-2.5 py-2 text-xs font-semibold outline-none focus:border-[#DC1D47] disabled:opacity-50"
+                    [ngClass]="getStatusClass(order.status)">
+                    <option [value]="order.status" disabled selected>
+                      {{ formatStatusLabel(order.status) }} (Current)
+                    </option>
+                    <option *ngFor="let nextStatus of order.next_statuses" [value]="nextStatus">
+                      {{ nextStatus === 'assigned' ? 'Assign Rider' : formatStatusLabel(nextStatus) }}
+                    </option>
+                  </select>
+                </ng-template>
+              </td>
+              <td class="px-5 py-4">
+                <div class="flex items-center gap-2">
+
+                  <button type="button" (click)="openOrderViewDrawer(order.order_id)"
+                    class="inline-flex items-center rounded-lg border border-[#DC1D47]/20 bg-[#DC1D47]/5 px-3 py-1.5 text-sm font-semibold text-[#DC1D47] transition hover:bg-[#DC1D47] hover:text-white">
+                    View
+                  </button>
+
+                  <button *ngIf="order.status === 'delivered' || order.status === 'cancelled'" type="button"
+                    (click)="confirmDeleteOrder(order)" [disabled]="deletingOrderId === order.order_id"
+                    [attr.aria-label]="'Delete order ' + order.order_id" title="Delete order"
+                    class="inline-flex items-center justify-center rounded-lg border border-red-200 bg-red-50 p-2 text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50">
+
+                    <i-lucide name="trash-2" [size]="16"></i-lucide>
+                  </button>
+
+                </div>
+              </td>
+              <td class="whitespace-nowrap px-5 py-4 text-xs text-gray-500">
+                {{ formatDate(order.created_at) }}
+              </td>
+            </tr>
+            <tr *ngIf="orders.length === 0">
+              <td colspan="9" class="px-5 py-16 text-center">
+                <h3 class="font-semibold text-[#163758]">No orders found</h3>
+                <p class="mt-1 text-sm text-gray-500">Create an order to get started.</p>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+    <app-pagination [currentPage]="currentPage" [totalPages]="totalPages" [pageSize]="pageSize"
+      [loading]="loadingOrders" [pageSizeOptions]="[5, 10, 25, 50]" (pageChange)="onPageChange($event)"
+      (pageSizeChange)="onPageSizeChange($event)">
+    </app-pagination>
+  </div>
+
+  <app-confirmation-dialog [visible]="deleteConfirmationOpen" [title]="'Delete Order?'"
+    [message]="'Are you sure you want to delete order'" [itemName]="orderToDelete?.order_id || ''"
+    [confirmText]="'Delete Order'" [cancelText]="'Cancel'" [loading]="!!deletingOrderId" [loadingText]="'Deleting...'"
+    (confirmed)="deleteSelectedOrder()" (cancelled)="closeDeleteConfirmation()">
+  </app-confirmation-dialog>
+</div>
+
+<app-order-drawer *ngIf="showCreateOrder" (close)="closeCreateOrder()" (saved)="onOrderCreated()" [mode]="drawerMode"
+  [orderId]="order_id"></app-order-drawer>
