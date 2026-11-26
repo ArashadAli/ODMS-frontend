@@ -1,34 +1,25 @@
-import { Injectable } from '@angular/core';
-import { CanActivate, Router } from '@angular/router';
-import { Observable, of } from 'rxjs';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { of } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 import { AuthService } from '../services/auth.service';
 
-@Injectable({
-  providedIn: 'root'
-})
-export class AuthGuard implements CanActivate {
+export const authGuard: CanActivateFn = () => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
 
-  constructor(
-    private authService: AuthService,
-    private router: Router
-  ) {}
-
-  canActivate(): Observable<boolean> {
-
-    return this.authService.ensureProfileLoaded().pipe(
-      map(isAuthenticated => {
-        if(isAuthenticated) {
-          return true;
-        }
-        this.router.navigate(['/login'])
-        return false;
-      }),
-      catchError(() => {
-        this.authService.clearUser()
-        this.router.navigate(['/login'])
-        return of(false)
-      })
-    )
-  }
-}
+  return authService.ensureProfileLoaded().pipe(
+    map(isAuthenticated => {
+      if (isAuthenticated) {
+        return true;
+      }
+      router.navigate(['/login']);
+      return false;
+    }),
+    catchError(() => {
+      authService.clearUser();
+      router.navigate(['/login']);
+      return of(false);
+    })
+  );
+};
