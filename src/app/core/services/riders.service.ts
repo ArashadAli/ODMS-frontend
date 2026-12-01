@@ -19,10 +19,9 @@ export class RidersService {
     private apiService: ApiService
   ) {}
 
-  createRider(riderDetails: FormData): Observable<OneRiderResponse> {
-    
+  createRider(riderDetails: any): Observable<OneRiderResponse> {
     return this.apiService.post<OneRiderResponse>(
-      '/riders/create',
+      '/riders',
       riderDetails
     );
   }
@@ -77,11 +76,11 @@ export class RidersService {
     )
   }
 
-  updateRiderById(riderId: string, updateDetails: FormData): Observable<UpdateRiderStatusResponse> {
-    return this.apiService.put<UpdateRiderStatusResponse>(
-      `/riders/rider-update/${riderId}`,
+  updateRiderById(riderId: string, updateDetails: any): Observable<UpdateRiderStatusResponse> {
+    return this.apiService.patch<UpdateRiderStatusResponse>(
+      `/riders/${riderId}`,
       updateDetails
-    )
+    );
   }
 
   deleteRiderById(riderId: string): Observable<UpdateRiderStatusResponse> {

@@ -1,0 +1,105 @@
+<div class="fixed inset-0 z-[70]">
+  <div class="absolute inset-0 bg-jblue/40 backdrop-blur-[2px]" (click)="close.emit()"></div>
+  <aside class="absolute right-0 top-0 flex h-full w-full max-w-lg flex-col bg-white shadow-2xl">
+    <div class="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-5">
+      <div>
+        <h3 class="font-heading text-lg font-bold text-jblue">
+          {{ mode === 'create' ? 'Onboard a New Company' : 'Edit Company' }}
+        </h3>
+        <p class="mt-0.5 text-sm text-slate-500">
+          {{ mode === 'create' ? 'Create a tenant and its first Company Admin' : 'Update details of ' + (company?.name || '') }}
+        </p>
+      </div>
+      <button type="button" (click)="close.emit()" aria-label="Close drawer"
+        class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
+        <i-lucide name="x" [size]="20"></i-lucide>
+      </button>
+    </div>
+    <form [formGroup]="form" (ngSubmit)="submit()" class="flex-1 space-y-5 overflow-y-auto px-6 py-6">
+      <div *ngIf="errorMessage"
+        class="flex items-start gap-2 rounded-xl border border-jred/20 bg-rose-50 px-4 py-3 text-sm text-jred">
+        <i-lucide name="circle-alert" [size]="16" class="mt-0.5 shrink-0"></i-lucide>
+        <span>{{ errorMessage }}</span>
+      </div>
+      <div class="flex items-center gap-2 border-b border-slate-100 pb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+        <i-lucide name="building-2" [size]="15"></i-lucide>
+        <span>Company Details</span>
+      </div>
+      <div *ngIf="mode === 'edit' && company" class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-2.5 text-xs">
+        <span class="font-medium text-slate-500">Auto-generated Code</span>
+        <span class="rounded-md bg-jblue/10 px-2.5 py-1 font-mono font-semibold text-jblue">{{ company.code }}</span>
+      </div>
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-jblue">
+          Company Name <span class="text-jred">*</span>
+        </label>
+        <input type="text" formControlName="name" placeholder="e.g. Jeebly Technologies"
+          class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition focus:border-jblue focus:ring-4 focus:ring-jblue/10" />
+        <p *ngIf="isInvalid('name')" class="mt-1 text-xs text-jred">Company name is required (min 2 characters).</p>
+      </div>
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-jblue">
+          Address <span class="text-jred">*</span>
+        </label>
+        <textarea rows="2" formControlName="address" placeholder="Registered office address"
+          class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition focus:border-jblue focus:ring-4 focus:ring-jblue/10"></textarea>
+        <p *ngIf="isInvalid('address')" class="mt-1 text-xs text-jred">Company address is required (min 2 characters).</p>
+      </div>
+      <ng-container *ngIf="mode === 'create'">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-jblue">
+              Admin Name <span class="text-jred">*</span>
+            </label>
+            <input type="text" formControlName="admin_name" placeholder="e.g. Priya Sharma"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition focus:border-jblue focus:ring-4 focus:ring-jblue/10" />
+            <p *ngIf="isInvalid('admin_name')" class="mt-1 text-xs text-jred">Admin name is required.</p>
+          </div>
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-jblue">
+              Mobile Number <span class="text-jred">*</span>
+            </label>
+            <input type="tel" maxlength="10" formControlName="admin_mobile" placeholder="10-digit mobile"
+              (input)="onMobileInput($event)"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition focus:border-jblue focus:ring-4 focus:ring-jblue/10" />
+            <p *ngIf="isInvalid('admin_mobile')" class="mt-1 text-xs text-jred">Enter a valid 10-digit mobile number.</p>
+          </div>
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-jblue">
+            Admin Email <span class="text-jred">*</span>
+          </label>
+          <input type="email" formControlName="admin_email" placeholder="admin@company.com"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition focus:border-jblue focus:ring-4 focus:ring-jblue/10" />
+          <p *ngIf="isInvalid('admin_email')" class="mt-1 text-xs text-jred">Enter a valid email address.</p>
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-jblue">
+            Admin Password <span class="text-jred">*</span>
+          </label>
+          <div class="relative">
+            <input [type]="showPassword ? 'text' : 'password'" formControlName="admin_password" placeholder="Min. 6 characters"
+              class="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-3.5 pr-11 text-sm text-slate-700 outline-none transition focus:border-jblue focus:ring-4 focus:ring-jblue/10" />
+            <button type="button" (click)="showPassword = !showPassword"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 hover:text-jblue">
+              <i-lucide [name]="showPassword ? 'eye-closed' : 'eye'" [size]="17"></i-lucide>
+            </button>
+          </div>
+          <p *ngIf="isInvalid('admin_password')" class="mt-1 text-xs text-jred">Password must be at least 6 characters.</p>
+        </div>
+      </ng-container>
+    </form>
+    <div class="flex justify-end gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4">
+      <button type="button" (click)="resetForm()" [disabled]="saving" *ngIf="mode === 'create'"
+        class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-jblue transition hover:bg-slate-50">
+        Reset
+      </button>
+      <button type="button" (click)="submit()" [disabled]="saving"
+        class="inline-flex items-center gap-2 rounded-xl bg-jred px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-jred/30 transition hover:bg-[#c2193e] disabled:opacity-60">
+        <i-lucide *ngIf="saving" name="loader-circle" [size]="16" class="animate-spin"></i-lucide>
+        <i-lucide *ngIf="!saving" [name]="mode === 'create' ? 'check' : 'save'" [size]="16"></i-lucide>
+        <span>{{ saving ? 'Saving...' : (mode === 'create' ? 'Create' : 'Save') }}</span>
+      </button>
+    </div>
+  </aside>
+</div>

@@ -5,6 +5,10 @@ module.exports = {
   ],
   theme: {
     extend: {
+      colors: {
+        jred: '#DC1D47',
+        jblue: '#163758',
+      },
       fontFamily: {
         sans: ['Poppins', 'sans-serif'],
         body: ['Poppins', 'sans-serif'],

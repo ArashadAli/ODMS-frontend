@@ -1,15 +1,11 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { RegisterComponent } from './features/auth/register/register.component';
 import { LoginComponent } from './features/auth/login/login.component';
 import { PageNotFoundComponent } from './not-found/not-found.component';
 import { authGuard } from './core/guards/auth.guard';
+import { permissionGuard } from './core/guards/permission.guard';
 
 const routes: Routes = [
-  {
-    path: 'register',
-    component: RegisterComponent
-  },
   {
     path: 'login',
     component: LoginComponent
@@ -20,67 +16,49 @@ const routes: Routes = [
     canActivate: [authGuard],
     children: [
       {
+        path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full'
+      },
+      {
         path: 'dashboard',
+        canActivate: [permissionGuard('view_dashboard')],
+        data: { breadcrumb: 'Dashboard' },
         loadComponent: () =>
           import('./features/dashboard/dashboard.component')
             .then(m => m.DashboardComponent)
       },
       {
-        path: 'orders',
-        children: [
-          {
-            path: '',
-            data: { breadcrumb: 'Orders' },
-            loadComponent: () => import('./features/orders/orders.component').then(m => m.OrdersComponent)
-          }
-        ],
+        path: 'companies',
+        canActivate: [permissionGuard('view_company')],
+        data: { breadcrumb: 'Companies' },
+        loadComponent: () =>
+          import('./features/companies/companies.component')
+            .then(m => m.CompaniesComponent)
+      },
+      {
+        path: 'logs',
+        canActivate: [permissionGuard('view_log')],
+        data: { breadcrumb: 'Audit Logs' },
+        loadComponent: () =>
+          import('./features/audit-logs/audit-logs.component')
+            .then(m => m.AuditLogsComponent)
       },
       {
         path: 'riders',
-        children: [
-          {
-            path: '',
-            data: { breadcrumb: 'Riders' },
-            loadComponent: () =>
-              import('./features/riders/riders.component')
-                .then(m => m.RidersComponent)
-          }
-        ],
+        canActivate: [permissionGuard('view_rider')],
+        data: { breadcrumb: 'Riders' },
         loadComponent: () =>
           import('./features/riders/riders.component')
             .then(m => m.RidersComponent)
       },
       {
-        path: 'settings/profile',
-        children: [
-          {
-            path:'',
-            data: { breadcrumb: 'profile-settings'},
-            loadComponent: () => 
-              import('./features/change-profile/change-profile.component')
-                .then(m => m.ChangeProfileComponent)
-          }
-        ]
-      },
-      {
-        path: 'settings/change-password',
-        children: [
-          {
-            path:'',
-            data: { breadcrumb: 'password-settings'},
-            loadComponent: () => 
-              import('./features/change-password/change-password.component')
-                .then(m => m.ChangePasswordComponent)
-          }
-        ]
+        path: 'access-denied',
+        loadComponent: () =>
+          import('./features/access-denied/access-denied.component')
+            .then(m => m.AccessDeniedComponent)
       }
-
-    ],
-  },
-  {
-    path: '',
-    redirectTo: '/register',
-    pathMatch: 'full'
+    ]
   },
   {
     path: '**',

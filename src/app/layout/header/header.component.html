@@ -1,57 +1,66 @@
-
-<header class="fixed top-0 left-0 right-0 z-50 h-[80px] bg-white border-b border-gray-200 flex items-center justify-between px-3 md:px-4">
-  <div class="flex items-centre gap-6 min-w-0">
+<header class="fixed top-0 left-0 right-0 z-50 h-[80px] border-b border-slate-200 bg-white/95 backdrop-blur flex items-center justify-between px-4 md:px-6">
+  <div class="flex items-center gap-3 min-w-0">
     <button
       type="button"
       (click)="toggleSidebar()"
-      class="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-lg text-[#163758] hover:bg-gray-100 transition-colors" aria-label="Toggle sidebar">
-      <i-lucide name="menu" class="w-6 h-6"></i-lucide>
+      class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-jblue transition-colors hover:bg-slate-100"
+      aria-label="Toggle sidebar">
+      <i-lucide name="menu" [size]="22"></i-lucide>
     </button>
-    <img src="/assets/Jeebly logo.png" alt="Jeebly Logo" class="block w-[120px] sm:w-[135px] md:w-[150px] h-auto max-h-[55px] object-contain object-left flex-shrink-0 m-0 p-0" />
 
+    <div class="flex items-center gap-2.5">
+      <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-jred text-white shadow-sm shadow-jred/30">
+        <i-lucide name="truck" [size]="20"></i-lucide>
+      </div>
+      <span class="font-heading text-xl font-extrabold tracking-tight text-jblue">ODMS</span>
+    </div>
+
+    <ng-container *ngIf="user$ | async as user">
+      <span *ngIf="user.company?.name"
+        class="ml-2 hidden items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 md:inline-flex">
+        <i-lucide name="building-2" [size]="14"></i-lucide>
+        {{ user.company?.name }}
+      </span>
+      <span *ngIf="!user.company_id && authService.isSuperAdmin"
+        class="ml-2 hidden items-center gap-1.5 rounded-lg bg-jblue/10 px-2.5 py-1 text-xs font-semibold text-jblue md:inline-flex">
+        <i-lucide name="globe" [size]="14"></i-lucide>
+        Super Admin Console
+      </span>
+    </ng-container>
   </div>
-  <div class="flex items-center gap-2 sm:gap-3 md:gap-4 flex-shrink-0">
+
+  <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
     <ng-container *ngIf="user$ | async as user">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#DC1D47] text-white flex items-center justify-center text-base sm:text-lg font-semibold flex-shrink-0 overflow-hidden">
-          <img *ngIf="user.profile_image" [src]="user.profile_image" alt="Profile" class="h-full w-full object-cover" />
-          <ng-container *ngIf="!user.profile_image">{{ user.name.charAt(0).toUpperCase() || 'U' }}</ng-container>
+        <div class="flex h-9 w-9 sm:h-10 sm:w-10 flex-shrink-0 items-center justify-center rounded-full bg-jred text-sm font-semibold text-white">
+          {{ getInitials(user.name, user.email) }}
         </div>
-        <div class="hidden sm:flex flex-col gap-0.5 min-w-0">
-          <span class="text-sm font-semibold text-[#163758] truncate max-w-[180px]">
-            {{ user.name }}
+        <div class="hidden sm:flex flex-col leading-tight min-w-0">
+          <span class="text-sm font-semibold text-jblue truncate max-w-[180px]">
+            {{ user.name || user.email }}
           </span>
-          <span class="text-md text-#163758">
-            Jeebly LLC (HQ)
+          <span class="text-xs text-slate-500 truncate max-w-[180px]">
+            {{ authService.roleLabel }}
           </span>
         </div>
       </div>
     </ng-container>
+
     <div class="relative">
       <button
         type="button"
         (click)="toggleDropdown()"
-        class="flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-lg text-[#163758] hover:bg-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-[#163758]/20"
+        class="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-lg text-jblue transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-jblue/20"
         [attr.aria-expanded]="isDropdownOpen"
         aria-label="User menu">
-        <i-lucide name="ellipsis-vertical" class="w-5 h-5 sm:w-6 sm:h-6">
-        </i-lucide>
+        <i-lucide name="ellipsis-vertical" [size]="20"></i-lucide>
       </button>
+
       <div *ngIf="isDropdownOpen"
-        class="absolute right-0 top-full mt-2 w-56 max-w-[calc(100vw-2rem)] bg-white border border-gray-200 rounded-xl shadow-xl py-2 z-[60]">
-        <button type="button" (click)="onMenuAction('profile')"
-          class="w-full flex items-center gap-3 px-4 py-3 text-sm text-[#163758] hover:bg-gray-50 transition-colors">
-          <i-lucide name="user" class="w-5 h-5 flex-shrink-0"></i-lucide>
-          <span>Change Profile</span>
-        </button>
-        <button type="button" (click)="onMenuAction('password')"
-          class="w-full flex items-center gap-3 px-4 py-3 text-sm text-[#163758] hover:bg-gray-50 transition-colors">
-          <i-lucide name="lock" class="w-5 h-5 flex-shrink-0"></i-lucide>
-          <span>Change Password</span>
-        </button>
-        <div class="border-t border-gray-200 my-1.5"></div>
-        <button type="button" (click)="onMenuAction('logout')" class="w-full flex items-center gap-3 px-4 py-3 text-sm text-[#DC1D47] hover:bg-red-50 transition-colors">
-          <i-lucide name="log-out" class="w-5 h-5 flex-shrink-0"></i-lucide>
+        class="absolute right-0 top-full mt-2 w-48 rounded-xl border border-slate-200 bg-white py-2 shadow-xl z-[60]">
+        <button type="button" (click)="logoutUser()"
+          class="flex w-full items-center gap-3 px-4 py-2.5 text-sm font-medium text-jred transition-colors hover:bg-rose-50">
+          <i-lucide name="log-out" [size]="18" class="flex-shrink-0"></i-lucide>
           <span>Logout</span>
         </button>
       </div>

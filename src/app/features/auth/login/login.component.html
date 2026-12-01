@@ -1,70 +1,90 @@
-<div class="min-h-screen w-full flex items-center justify-center bg-gray-100 p-4 sm:p-6 lg:p-0 lg:bg-white">
-  <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl sm:p-8 lg:max-w-none lg:rounded-none lg:p-0 lg:shadow-none lg:min-h-screen lg:grid lg:grid-cols-12">
-    
-    <!-- Left Visual Column (Edge-to-edge full height on large screens) -->
-    <div class="hidden lg:flex lg:col-span-5 bg-[#163758] flex-col items-center justify-center p-8 lg:p-12 text-white relative lg:min-h-screen">
-      <div class="w-full max-w-sm flex flex-col items-center text-center">
-        <div class="overflow-hidden rounded-3xl bg-[#DC1D47] p-5 shadow-2xl">
-          <img src="/assets/JeeblyImage.png" alt="Jeebly" class="h-64 w-64 xl:h-72 xl:w-72 object-contain rounded-2x" />
-        </div>
-        <h2 class="mt-8 text-3xl font-bold tracking-tight text-white">Jeebly RMS</h2>
-        <p class="mt-2 text-base text-white/90">Streamlined Rider & Delivery Management</p>
+<div class="grid min-h-screen bg-slate-50 lg:grid-cols-12">
+  <div class="relative hidden overflow-hidden bg-jblue lg:col-span-5 lg:flex lg:flex-col lg:justify-between lg:p-12">
+    <div class="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-jred/20 blur-3xl"></div>
+    <div class="absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-white/5 blur-3xl"></div>
+    <div class="relative flex items-center gap-3">
+      <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-jred text-white shadow-lg shadow-jred/30">
+        <i-lucide name="truck" [size]="24"></i-lucide>
       </div>
+      <span class="font-heading text-2xl font-extrabold tracking-tight text-white">ODMS</span>
     </div>
-
-    <!-- Right Form Column (Full height on large screens, centered inside) -->
-    <div class="w-full lg:col-span-7 lg:min-h-screen lg:flex lg:flex-col lg:justify-center lg:items-center lg:p-10 xl:p-16 lg:overflow-y-auto">
-      <div class="w-full lg:max-w-md xl:max-w-lg">
-        <div class="mb-6 text-center lg:text-left">
-          <h1 class="text-2xl sm:text-3xl font-bold text-[#163758]">Welcome Back</h1>
-          <p class="mt-1.5 text-sm text-gray-500">Login to your account</p>
+    <div class="relative">
+      <h2 class="font-heading text-4xl font-bold leading-tight text-white">
+        Order Delivery<br />Management System
+      </h2>
+      <p class="mt-4 max-w-sm text-base leading-relaxed text-white/75">
+        One portal for every company, store, rider and order — with role-based access and complete audit trails.
+      </p>
+      <div class="mt-10 grid grid-cols-3 gap-4">
+        <div class="rounded-xl border border-white/10 bg-white/5 p-4">
+          <p class="font-heading text-xl font-bold text-white">Multi-Tenant</p>
+          <p class="mt-1 text-xs text-white/60">Isolated companies</p>
         </div>
-
-        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-          <fieldset [disabled]="isLoading" class="min-w-0 space-y-4 disabled:cursor-not-allowed">
-            <div>
-              <label for="email" class="mb-1 block text-sm font-medium text-[#163758]">
-                Email <span class="text-[#DC1D47]">*</span>
-              </label>
-              <input id="email" type="email" formControlName="email" placeholder="Enter your email"
-                class="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm outline-none transition focus:border-[#163758] focus:ring-2 focus:ring-[#163758]/10 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500" />
-              <small *ngIf="email?.touched && email?.hasError('required')" class="mt-1 block text-xs text-[#DC1D47]">Email is required</small>
-              <small *ngIf="email?.touched && email?.hasError('email')" class="mt-1 block text-xs text-[#DC1D47]">Please enter a valid email</small>
-            </div>
-
-            <div>
-              <label for="password" class="mb-1 block text-sm font-medium text-[#163758]">
-                Password <span class="text-[#DC1D47]">*</span>
-              </label>
-              <div class="relative">
-                <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password" placeholder="Enter your password"
-                  class="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 pr-12 text-sm outline-none transition focus:border-[#163758] focus:ring-2 focus:ring-[#163758]/10 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500" />
-                <button type="button" (click)="togglePassword()" [disabled]="isLoading" [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
-                  class="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center justify-center rounded p-1 text-[#163758] hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50">
-                  <i-lucide [name]="showPassword ? 'eye-closed' : 'eye'" [size]="20"></i-lucide>
-                </button>
-              </div>
-              <small *ngIf="password?.touched && password?.hasError('required')" class="mt-1 block text-xs text-[#DC1D47]">Password is required</small>
-            </div>
-
-            <div *ngIf="errorMessage" role="alert" class="rounded-lg bg-rose-50 p-3 text-sm text-[#DC1D47]">
-              {{ errorMessage }}
-            </div>
-
-            <button type="submit" [disabled]="isLoading"
-              class="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-[#DC1D47] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#bd183b] disabled:cursor-not-allowed disabled:opacity-60">
-              <i-lucide *ngIf="isLoading" name="loader-circle" [size]="18" class="animate-spin"></i-lucide>
-              {{ isLoading ? 'Logging in...' : 'Login' }}
-            </button>
-          </fieldset>
-        </form>
-
-        <div class="mt-6 text-center text-sm">
-          <span class="text-gray-500">Don't have an account?</span>
-          <a routerLink="/register" [class.pointer-events-none]="isLoading" [class.opacity-50]="isLoading" class="ml-1 font-medium text-[#163758] hover:underline">Register</a>
+        <div class="rounded-xl border border-white/10 bg-white/5 p-4">
+          <p class="font-heading text-xl font-bold text-white">RBAC</p>
+          <p class="mt-1 text-xs text-white/60">Role &amp; scope gated</p>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-white/5 p-4">
+          <p class="font-heading text-xl font-bold text-white">Audited</p>
+          <p class="mt-1 text-xs text-white/60">Every event logged</p>
         </div>
       </div>
     </div>
-
+    <p class="relative text-xs text-white/40">&copy; 2026 ODMS Portal</p>
+  </div>
+  <div class="flex items-center justify-center p-6 sm:p-10 lg:col-span-7">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
+      <div class="mb-8 flex items-center gap-3 lg:hidden">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-jred text-white">
+          <i-lucide name="truck" [size]="20"></i-lucide>
+        </div>
+        <span class="font-heading text-xl font-extrabold text-jblue">ODMS</span>
+      </div>
+      <h1 class="font-heading text-3xl font-bold text-jblue">Welcome back</h1>
+      <p class="mt-1.5 text-sm text-slate-500">Sign in with your work credentials to continue.</p>
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="mt-8">
+        <fieldset [disabled]="isLoading" class="min-w-0 space-y-5 disabled:cursor-not-allowed">
+          <div>
+            <label for="email" class="mb-1.5 block text-sm font-medium text-jblue">
+              Email <span class="text-jred">*</span>
+            </label>
+            <div class="relative">
+              <i-lucide name="mail" [size]="16" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i-lucide>
+              <input id="email" type="email" formControlName="email" placeholder="name@company.com"
+                class="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-jblue focus:ring-4 focus:ring-jblue/10 disabled:bg-slate-100" />
+            </div>
+            <small *ngIf="email?.touched && email?.hasError('required')" class="mt-1 block text-xs text-jred">Email is required</small>
+            <small *ngIf="email?.touched && email?.hasError('email')" class="mt-1 block text-xs text-jred">Please enter a valid email</small>
+          </div>
+          <div>
+            <label for="password" class="mb-1.5 block text-sm font-medium text-jblue">
+              Password <span class="text-jred">*</span>
+            </label>
+            <div class="relative">
+              <i-lucide name="lock" [size]="16" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i-lucide>
+              <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password" placeholder="Enter your password"
+                class="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-12 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-jblue focus:ring-4 focus:ring-jblue/10 disabled:bg-slate-100" />
+              <button type="button" (click)="togglePassword()" [disabled]="isLoading"
+                [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+                class="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-jblue">
+                <i-lucide [name]="showPassword ? 'eye-closed' : 'eye'" [size]="18"></i-lucide>
+              </button>
+            </div>
+            <small *ngIf="password?.touched && password?.hasError('required')" class="mt-1 block text-xs text-jred">Password is required</small>
+          </div>
+          <div *ngIf="errorMessage" role="alert"
+            class="flex items-start gap-2 rounded-xl border border-jred/20 bg-rose-50 px-4 py-3 text-sm text-jred">
+            <i-lucide name="circle-alert" [size]="16" class="mt-0.5 shrink-0"></i-lucide>
+            <span>{{ errorMessage }}</span>
+          </div>
+          <button type="submit" [disabled]="isLoading"
+            class="flex w-full items-center justify-center gap-2 rounded-xl bg-jred px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-jred/30 transition hover:bg-[#c2193e] disabled:cursor-not-allowed disabled:opacity-60">
+            <i-lucide *ngIf="isLoading" name="loader-circle" [size]="18" class="animate-spin"></i-lucide>
+            <span>{{ isLoading ? 'Signing in...' : 'Sign in' }}</span>
+            <i-lucide *ngIf="!isLoading" name="arrow-right" [size]="16"></i-lucide>
+          </button>
+        </fieldset>
+      </form>
+    </div>
   </div>
 </div>

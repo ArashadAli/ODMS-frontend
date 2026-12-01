@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl:'https://rider-management-system-backend.onrender.com/api'
+  apiUrl: 'http://localhost:5000/api/v1'
 };

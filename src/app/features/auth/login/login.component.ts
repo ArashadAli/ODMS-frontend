@@ -10,10 +10,8 @@ import { CustomToastService } from 'src/app/core/services/toast.service';
   styleUrls: ['./login.component.css']
 })
 export class LoginComponent {
-
   loginForm: FormGroup;
   isLoading = false;
-  successMessage = '';
   errorMessage = '';
   showPassword = false;
 
@@ -24,16 +22,16 @@ export class LoginComponent {
     private toastService: CustomToastService
   ) {
     this.loginForm = this.fb.group({
-      email: ['',[Validators.required,Validators.email]],
-      password: ['',[Validators.required]],
-      rememberMe: [false]
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', [Validators.required]]
     });
   }
 
   onSubmit(): void {
-    this.successMessage = '';
     this.errorMessage = '';
-    if(this.isLoading) return
+    if (this.isLoading) {
+      return;
+    }
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;
@@ -41,52 +39,29 @@ export class LoginComponent {
     this.isLoading = true;
     this.loginForm.disable();
     const credentials = {
-      email: this.loginForm.value.email,
+      email: this.loginForm.value.email.trim(),
       password: this.loginForm.value.password
     };
-
     this.authService.login(credentials).subscribe({
-      next: (response) => {   
-        this.authService.getCsrfToken().subscribe({
-          next: (tokenResponse) => {
-            if (tokenResponse.success) {
-              localStorage.setItem('csrf_token', tokenResponse.csrf_token);
-            }
-          }
-        });
-          if(response.success) {
-            this.toastService.success(response.message)
-            this.authService.setUser(response.user)
-            this.router.navigate(['/dashboard'])
-          } else {
-            this.isLoading = false;
-            this.loginForm.enable();
-            this.errorMessage = response.message || 'Login failed. Please try again';
-          }
+      next: (user) => {
+        this.toastService.success(`Welcome back, ${user.name || user.email}`);
+        this.router.navigate(['/dashboard']);
       },
-
       error: (error) => {
         this.isLoading = false;
-        this.loginForm.enable()
-        this.authService.setUser(null)
+        this.loginForm.enable();
+        this.authService.clearUser();
         this.errorMessage = error?.error?.message || 'Invalid email or password.';
       }
     });
   }
-
   get email() {
     return this.loginForm.get('email');
   }
-
   get password() {
     return this.loginForm.get('password');
   }
-
-  get rememberMe() {
-    return this.loginForm.get('rememberMe');
-  }
-
-  togglePassword(): void { 
-    this.showPassword = !this.showPassword; 
+  togglePassword(): void {
+    this.showPassword = !this.showPassword;
   }
 }

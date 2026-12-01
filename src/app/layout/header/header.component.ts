@@ -1,16 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, HostListener, Output} from '@angular/core';
+import { Component, EventEmitter, HostListener, Output } from '@angular/core';
 import { Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { AuthService } from 'src/app/core/services/auth.service';
 import { CustomToastService } from 'src/app/core/services/toast.service';
+
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [
-    CommonModule,
-    LucideAngularModule
-  ],
+  imports: [CommonModule, LucideAngularModule],
   templateUrl: './header.component.html'
 })
 export class HeaderComponent {
@@ -19,7 +17,7 @@ export class HeaderComponent {
   isDropdownOpen = false;
 
   constructor(
-    private authService: AuthService,
+    public authService: AuthService,
     private router: Router,
     private toastService: CustomToastService
   ) {}
@@ -40,38 +38,27 @@ export class HeaderComponent {
     }
   }
 
-  onMenuAction(action: 'profile' | 'password' | 'logout'): void {
-    this.isDropdownOpen = false;
-    switch (action) {
-      case 'profile':
-        this.router.navigate(['/settings/profile']);
-        break;
-      case 'password':
-        this.router.navigate(['/settings/change-password']);
-        break;
-      case 'logout':
-        this.logoutUser();
-        break;
+  getInitials(name?: string | null, email?: string | null): string {
+    const src = (name || email || 'U').trim();
+    const parts = src.split(/\s+/);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
     }
+    return src.slice(0, 2).toUpperCase();
   }
 
   logoutUser(): void {
-    this.authService.logout()
-    .subscribe({
-      next:(response) => {
-        if(response.success) {
-          this.toastService.success(response.message || 'User logout successfully')
-          localStorage.removeItem('csrf_token')
-          this.authService.clearUser()
-          this.router.navigate(['/login'])
-        }
+    this.isDropdownOpen = false;
+    this.authService.logout().subscribe({
+      next: () => {
+        this.toastService.success('Logged out successfully');
+        this.authService.clearUser();
+        this.router.navigate(['/login']);
       },
-      error:(error) => {
-        this.toastService.error(error.message || 'Server error')
-        localStorage.removeItem('csrf_token')
-        this.authService.clearUser()
-        this.router.navigate(['/login'])
+      error: () => {
+        this.authService.clearUser();
+        this.router.navigate(['/login']);
       }
-    })
+    });
   }
 }

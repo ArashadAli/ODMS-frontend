@@ -1,26 +1,16 @@
 import { Injectable } from '@angular/core';
 import { Observable, BehaviorSubject, of } from 'rxjs';
-import { map, tap } from 'rxjs/operators';
+import { map, switchMap, tap } from 'rxjs/operators';
 import { ApiService } from './api.service';
-import {
-  RegisterResponse,
-  LoginResponse,
-  ProfileResponse,
-  DashboardResponse,
-  LogoutResponse,
-  TokenResponse,
-  User,
-  CommonResponse
-} from '../models/auth-response.model';
+import {LoginResponse, ProfileResponse, LogoutResponse, User} from '../models/auth-response.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-
-  private userSubject = new BehaviorSubject<User | null>(null)
-
+  private userSubject = new BehaviorSubject<User | null>(null);
   user$ = this.userSubject.asObservable();
+  private profileLoaded = false;
 
   constructor(private apiService: ApiService) {}
 
@@ -28,84 +18,86 @@ export class AuthService {
     return this.userSubject.value;
   }
 
-  private profileLoaded = false;
-
-  register(user: any): Observable<RegisterResponse> {
-    return this.apiService.post<RegisterResponse>(
-      '/auth/register',
-      user
-    );
+  get isSuperAdmin(): boolean {
+    return this.currentUser?.role?.name === 'super_admin';
   }
 
-  login(credentials: any): Observable<LoginResponse> {
-    return this.apiService.post<LoginResponse>(
-      '/auth/login',
-      credentials
-    );
+  get roleLabel(): string {
+    const roleName = this.currentUser?.role?.name;
+    if (!roleName) return 'User';
+    return roleName
+      .split('_')
+      .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(' ');
   }
 
-  dashboard(): Observable<DashboardResponse> {
-    return this.apiService.get<DashboardResponse>(
-      '/users/dashboard',
-    )
+  get roleScope(): string {
+    return this.currentUser?.role?.scope || 'COMPANY';
+  }
+
+  login(credentials: { email: string; password: string }): Observable<User> {
+    return this.apiService.post<LoginResponse>('/login/', credentials).pipe(
+      tap(res => {
+        if (res?.authentication_token) {
+          localStorage.setItem('auth_token', res.authentication_token);
+        }
+      }),
+      switchMap(() => this.profile()),
+      map(profileRes => {
+        const user = this.extractUser(profileRes);
+        if (!user) {
+          throw new Error('Unable to load user profile');
+        }
+        this.setUser(user);
+        return user;
+      })
+    );
   }
 
   profile(): Observable<ProfileResponse> {
-    return this.apiService.get<ProfileResponse>(
-      '/users/me'
-    )
+    return this.apiService.get<ProfileResponse>('/me');
   }
 
   logout(): Observable<LogoutResponse> {
-    return this.apiService.get<LogoutResponse>(
-      '/auth/logout'
-    )
-  }
-
-  getCsrfToken(): Observable<TokenResponse> {
-    return this.apiService.get<TokenResponse>(
-      '/auth/csrf-token'
-    )
+    return this.apiService.post<LogoutResponse>('/logout/', {});
   }
 
   ensureProfileLoaded(): Observable<boolean> {
-    if(this.profileLoaded && this.currentUser) {
-      return of(true)
+    if (this.profileLoaded && this.currentUser) {
+      return of(true);
     }
 
     return this.profile().pipe(
       map(response => {
-        if(response.success && response.user) {
-          this.userSubject.next(response.user)
-          this.profileLoaded = true;
+        const user = this.extractUser(response);
+        if (user) {
+          this.setUser(user);
           return true;
         }
         return false;
       })
-    )
+    );
   }
 
   setUser(user: User | null): void {
     this.userSubject.next(user);
-    this.profileLoaded = true;
+    this.profileLoaded = !!user;
   }
 
   clearUser(): void {
     this.userSubject.next(null);
     this.profileLoaded = false;
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('odms_user');
   }
 
-  changePassword(credentials: any): Observable<CommonResponse> {
-    return this.apiService.put<CommonResponse>(
-      '/users/change-password',
-      credentials
-    )
+  hasPermission(permission: string): boolean {
+    return !!this.currentUser?.permissions?.includes(permission);
   }
 
-  updateProfile(userDetails: any): Observable<ProfileResponse>{
-    return this.apiService.put<ProfileResponse>(
-      '/users/update-profile',
-      userDetails
-    )
+  private extractUser(response: ProfileResponse | null | undefined): User | null {
+    if (!response) return null;
+    const raw: any = (response as any).data || response.user || (response.id ? response : null);
+    return raw && raw.id ? (raw as User) : null;
   }
 }

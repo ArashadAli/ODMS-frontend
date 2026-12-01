@@ -1,415 +1,189 @@
-<div class="w-full max-w-full overflow-hidden">
-  <div class="mb-7">
-    <h1 class="text-2xl sm:text-3xl font-bold" style="color: #163758;">
-      Dashboard
-    </h1>
-    <p class="mt-1 text-sm text-gray-500">
-      Welcome back! Here's an overview of your operations.
-    </p>
-  </div>
-  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-5 mb-6">
-    <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow min-w-0">
-      <div class="flex items-center justify-between gap-4">
-        <div class="min-w-0">
-          <p class="text-sm font-medium text-gray-500">
-            Total Orders
-          </p>
-          <h2 class="mt-2 text-3xl font-bold" style="color: #163758;">
-            {{ dashboard?.metrics?.total_orders ?? 0 }}
-          </h2>
-          <p class="mt-1 text-xs text-gray-400">
-            All orders
-          </p>
-        </div>
-        <div class="w-11 h-11 rounded-lg flex-shrink-0 flex items-center justify-center" style="background-color: #edf2f7;">
-          <i-lucide name="package" [size]="30"></i-lucide>
-        </div>
-      </div>
-    </div>
-    <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow min-w-0">
-      <div class="flex items-center justify-between gap-4">
-        <div class="min-w-0">
-          <p class="text-sm font-medium text-gray-500">
-            Active Riders
-          </p>
-          <h2 class="mt-2 text-3xl font-bold" style="color: #163758;">
-            {{ dashboard?.metrics?.active_riders ?? 0 }}
-          </h2>
-          <p class="mt-1 text-xs text-gray-400">
-            Currently active
-          </p>
-        </div>
-        <div class="w-11 h-11 rounded-lg flex-shrink-0 flex items-center justify-center" style="background-color: #fff0f3;">
-          <i-lucide name="motorbike" [size]="30" style="color: #DC1D47;"></i-lucide>
-        </div>
-      </div>
-    </div>
-    <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow min-w-0">
-      <div class="flex items-center justify-between gap-4">
-        <div class="min-w-0">
-          <p class="text-sm font-medium text-gray-500">
-            Pending Orders
-          </p>
-          <h2 class="mt-2 text-3xl font-bold" style="color: #163758;">
-            {{ dashboard?.metrics?.pending_orders ?? 0 }}
-          </h2>
-          <p class="mt-1 text-xs text-gray-400">
-            Awaiting completion
-          </p>
-        </div>
-        <div class="w-11 h-11 rounded-lg flex-shrink-0 flex items-center justify-center bg-amber-50">
-          <i-lucide name="rotate-cw" class="text-amber-600" [size]="30"></i-lucide>
-        </div>
-      </div>
-    </div>
-    <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow min-w-0">
-      <div class="flex items-center justify-between gap-4">
-        <div class="min-w-0">
-          <p class="text-sm font-medium text-gray-500">
-            Delivered Orders
-          </p>
-          <h2 class="mt-2 text-3xl font-bold" style="color: #163758;">
-            {{ dashboard?.metrics?.delivered_orders ?? 0 }}
-          </h2>
-          <p class="mt-1 text-xs text-gray-400">
-            Successfully delivered
-          </p>
-        </div>
-        <div class="w-11 h-11 rounded-lg flex-shrink-0 flex items-center justify-center bg-green-50">
-          <i-lucide name="package-check" class="text-green-600" [size]="30"></i-lucide>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="grid grid-cols-1 xl:grid-cols-2 gap-5 mb-6">
-    <div class="bg-white border border-gray-200 rounded-xl p-5 min-w-0">
-      <div class="mb-6">
-        <h2 class="text-lg font-semibold" style="color: #163758;">
-          Order Overview
-        </h2>
-        <p class="text-sm text-gray-500 mt-1">
-          Current order status distribution
-        </p>
-      </div>
-      <div class="space-y-5">
-        <div>
-          <div class="flex justify-between items-center gap-3 mb-2">
-            <span class="text-sm font-medium text-gray-600">
-              Pending
-            </span>
-            <span class="text-sm font-semibold text-gray-700">
-              {{ dashboard?.order_overview?.pending?.count ?? 0 }}
-              <span class="text-gray-400 font-normal">
-                ({{ dashboard?.order_overview?.pending?.percentage ?? 0 }}%)
-              </span>
-            </span>
-          </div>
-          <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
-            <div class="h-full rounded-full transition-all duration-500" style="background-color: #DC1D47;" [style.width.%]="dashboard?.order_overview?.pending?.percentage ?? 0"></div>
-          </div>
-        </div>
-        <div>
-          <div class="flex justify-between items-center gap-3 mb-2">
-            <span class="text-sm font-medium text-gray-600">
-              Delivered
-            </span>
-            <span class="text-sm font-semibold text-gray-700">
-              {{ dashboard?.order_overview?.delivered?.count ?? 0 }}
-              <span class="text-gray-400 font-normal">
-                ({{ dashboard?.order_overview?.delivered?.percentage ?? 0 }}%)
-              </span>
-            </span>
-          </div>
-          <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
-            <div class="h-full rounded-full transition-all duration-500 bg-green-500" [style.width.%]="dashboard?.order_overview?.delivered?.percentage ?? 0"></div>
-          </div>
-        </div>
-        <div>
-          <div class="flex justify-between items-center gap-3 mb-2">
-            <span class="text-sm font-medium text-gray-600">
-              Assigned
-            </span>
-            <span class="text-sm font-semibold text-gray-700">
-              {{ dashboard?.order_overview?.assigned?.count ?? 0 }}
-              <span class="text-gray-400 font-normal">
-                ({{ dashboard?.order_overview?.assigned?.percentage ?? 0 }}%)
-              </span>
-            </span>
-          </div>
-          <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
-            <div class="h-full rounded-full transition-all duration-500 bg-blue-500" [style.width.%]="dashboard?.order_overview?.assigned?.percentage ?? 0"></div>
-          </div>
-        </div>
-        <div>
-          <div class="flex justify-between items-center gap-3 mb-2">
-            <span class="text-sm font-medium text-gray-600">
-              Cancelled
-            </span>
-            <span class="text-sm font-semibold text-gray-700">
-              {{ dashboard?.order_overview?.cancelled?.count ?? 0 }}
-              <span class="text-gray-400 font-normal">
-                ({{ dashboard?.order_overview?.cancelled?.percentage ?? 0 }}%)
-              </span>
-            </span>
-          </div>
-          <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
-            <div class="h-full rounded-full transition-all duration-500 bg-gray-400" [style.width.%]="dashboard?.order_overview?.cancelled?.percentage ?? 0"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="bg-white border border-gray-200 rounded-xl p-5 min-w-0">
-      <div class="mb-6">
-        <h2 class="text-lg font-semibold" style="color: #163758;">
-          Rider Overview
-        </h2>
-        <p class="text-sm text-gray-500 mt-1">
-          Current rider availability
-        </p>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-[auto_1fr] items-center gap-8">
-        <div class="flex justify-center">
-          <div class="relative w-36 h-36 flex-shrink-0">
-            <div class="w-full h-full rounded-full" [style.background]="
-                (dashboard?.rider_overview?.total ?? 0) > 0 ?
-                ('conic-gradient(#16a34a 0deg ' +
-                ((dashboard?.rider_overview?.active ?? 0) /
-                (dashboard?.rider_overview?.total || 1) * 360) +
-                'deg, #DC1D47 ' +
-                ((dashboard?.rider_overview?.active ?? 0) /
-                (dashboard?.rider_overview?.total || 1) * 360) +
-                'deg 360deg)') : '#e5e7eb'
-              "></div>
-            <div class="absolute inset-4 bg-white rounded-full flex flex-col items-center justify-center">
-              <span class="text-2xl font-bold" style="color: #16a34a;">
-                {{ dashboard?.rider_overview?.active ?? 0 }}
-              </span>
-              <span class="text-xs text-gray-500">
-                Active
-              </span>
-            </div>
-          </div>
-        </div>
-        <div class="w-full space-y-5">
-          <div class="flex items-center justify-between gap-4">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background-color: #16a34a;"></span>
-              <span class="text-sm text-gray-600">
-                Active Riders
-              </span>
-            </div>
-            <span class="font-semibold flex-shrink-0" style="color: #163758;">
-              {{ dashboard?.rider_overview?.active ?? 0 }}
-            </span>
-          </div>
-          <div class="flex items-center justify-between gap-4">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background-color: #DC1D47;"></span>
-              <span class="text-sm text-gray-600">
-                Inactive Riders
-              </span>
-            </div>
-            <span class="font-semibold flex-shrink-0" style="color: #163758;">
-              {{ dashboard?.rider_overview?.inactive ?? 0 }}
-            </span>
-          </div>
-          <div class="pt-3 border-t border-gray-100 flex items-center justify-between gap-4">
-            <span class="text-sm font-medium text-gray-600">
-              Total Riders
-            </span>
-            <span class="font-bold flex-shrink-0" style="color: #163758;">
-              {{ dashboard?.rider_overview?.total ?? 0 }}
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="bg-white border border-gray-200 rounded-xl p-5 mb-6">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+<div class="mx-auto max-w-[1400px]">
+  <ng-container *ngIf="authService.isSuperAdmin; else companyDashboard">
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h2 class="text-lg font-semibold" style="color: #163758;">
-          Order Summary
-        </h2>
-        <p class="text-sm text-gray-500 mt-1">
-          Overview of your current orders
-        </p>
+        <h1 class="font-heading text-2xl font-bold text-jblue sm:text-[28px]">Platform Overview</h1>
+        <p class="mt-1 text-sm text-slate-500">Welcome back !</p>
       </div>
-      <div class="text-left sm:text-right">
-        <p class="text-xs text-gray-400">
-          Total Order Value
-        </p>
-        <p class="text-lg font-bold" style="color: #163758;">
-          ₹{{ dashboard?.metrics?.total_order_value ?? 0 | number:'1.0-2' }}
+    </div>
+    <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-sm font-medium text-slate-500">Total Companies</p>
+            <p class="mt-2 font-heading text-3xl font-bold text-jblue">{{ totalCompanies }}</p>
+            <p class="mt-1 text-xs text-slate-400">All onboarded tenants</p>
+          </div>
+          <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-jblue/10 text-jblue">
+            <i-lucide name="building-2" [size]="20"></i-lucide>
+          </div>
+        </div>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-sm font-medium text-slate-500">Active</p>
+            <p class="mt-2 font-heading text-3xl font-bold text-jblue">{{ activeCompanies }}</p>
+            <p class="mt-1 text-xs text-slate-400">Users can log in &amp; operate</p>
+          </div>
+          <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+            <i-lucide name="circle-check" [size]="20"></i-lucide>
+          </div>
+        </div>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-sm font-medium text-slate-500">Inactive</p>
+            <p class="mt-2 font-heading text-3xl font-bold text-jblue">{{ inactiveCompanies }}</p>
+            <p class="mt-1 text-xs text-slate-400">Login &amp; API access blocked</p>
+          </div>
+          <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-jred/10 text-jred">
+            <i-lucide name="ban" [size]="20"></i-lucide>
+          </div>
+        </div>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-sm font-medium text-slate-500">Onboarded in {{ currentMonthLabel }}</p>
+            <p class="mt-2 font-heading text-3xl font-bold text-jblue">{{ currentMonthCount }}</p>
+          </div>
+          <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+            <i-lucide name="trending-up" [size]="20"></i-lucide>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mt-6 grid gap-6 xl:grid-cols-3">
+      <div class="rounded-2xl border border-slate-200 bg-white shadow-sm xl:col-span-2">
+        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+          <div>
+            <h3 class="font-heading text-base font-bold text-jblue">Recently Onboarded</h3>
+            <p class="text-xs text-slate-500">Latest companies on the platform</p>
+          </div>
+          <a routerLink="/companies" class="text-sm font-semibold text-jred hover:underline">View all</a>
+        </div>
+        <div class="divide-y divide-slate-100 p-5">
+          <div *ngFor="let c of recentCompanies" class="flex items-center gap-4 py-3 first:pt-0 last:pb-0">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-jblue/10 font-heading text-sm font-bold text-jblue">
+              {{ c.name.charAt(0).toUpperCase() }}
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-semibold text-jblue">{{ c.name }}</p>
+              <p class="truncate font-mono text-xs text-slate-400">{{ c.code }}</p>
+            </div>
+            <div class="hidden text-right text-xs text-slate-500 sm:block">
+              {{ formatDate(c.created_on) }}
+            </div>
+            <span [ngClass]="c.status === 'ACTIVE'
+                ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20'
+                : 'bg-slate-100 text-slate-600 ring-slate-500/20'"
+              class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset">
+              {{ c.status === 'ACTIVE' ? '● Active' : '● Inactive' }}
+            </span>
+          </div>
+          <p *ngIf="!loading && recentCompanies.length === 0" class="py-8 text-center text-sm text-slate-400">
+            No companies onboarded yet. Click "Onboard Company" to create your first tenant.
+          </p>
+        </div>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+          <div>
+            <h3 class="font-heading text-base font-bold text-jblue">Onboarding Trend</h3>
+            <p class="text-xs text-slate-500">Companies onboarded per month</p>
+          </div>
+          <select [ngModel]="selectedYear" (ngModelChange)="onYearChange($event)" aria-label="Select year"
+            class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-jblue outline-none focus:border-jblue focus:ring-2 focus:ring-jblue/10">
+            <option *ngFor="let y of availableYears" [ngValue]="y">{{ y }}</option>
+          </select>
+        </div>
+        <div class="p-5">
+          <div *ngIf="loadingTrend" class="flex h-48 items-center justify-center text-slate-400">
+            <i-lucide name="loader-circle" [size]="24" class="animate-spin text-jblue"></i-lucide>
+          </div>
+          <div *ngIf="!loadingTrend" class="flex h-48 items-end justify-between gap-1.5 overflow-x-auto pt-4">
+            <div *ngFor="let pt of monthlyTrend" class="flex min-w-[22px] flex-1 flex-col items-center gap-1.5">
+              <span class="text-[11px] font-semibold" [ngClass]="pt.count > 0 ? 'text-jblue' : 'text-slate-300'">
+                {{ pt.count }}
+              </span>
+              <div class="w-full rounded-t-md transition-all duration-300"
+                [ngClass]="pt.count === 0 ? 'bg-slate-200' : (isCurrentMonthBar(pt) ? 'bg-jred' : 'bg-jblue/85')"
+                [style.height.px]="getBarHeight(pt.count)"
+                [title]="pt.label + ' ' + selectedYear + ': ' + pt.count + ' company(s)'">
+              </div>
+              <span class="text-[10px] font-medium text-slate-500">{{ pt.label }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mt-6 rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+        <div>
+          <h3 class="font-heading text-base font-bold text-jblue">Platform Activity</h3>
+          <p class="text-xs text-slate-500">Latest Super Admin audit events</p>
+        </div>
+        <a routerLink="/logs" class="text-sm font-semibold text-jred hover:underline">Open audit logs</a>
+      </div>
+      <div class="space-y-3 p-5">
+        <div *ngFor="let log of recentLogs" class="flex items-start gap-3">
+          <div [ngClass]="log.outcome === 'SUCCESS' ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-jred'"
+            class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
+            <i-lucide [name]="log.outcome === 'SUCCESS' ? 'circle-check' : 'circle-x'" [size]="16"></i-lucide>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm text-slate-700">{{ log.message }}</p>
+            <p class="text-xs text-slate-400">
+              {{ log.actor_name || 'System' }} &middot; {{ log.action }} &middot; {{ formatDateTime(log.created_on) }}
+            </p>
+          </div>
+        </div>
+        <p *ngIf="!loading && recentLogs.length === 0" class="py-6 text-center text-sm text-slate-400">
+          No platform activity logged yet.
         </p>
       </div>
     </div>
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-      <div class="rounded-lg bg-gray-50 p-4">
-        <p class="text-xs text-gray-500">
-          Total
-        </p>
-        <p class="mt-1 text-xl font-bold" style="color: #163758;">
-          {{ dashboard?.metrics?.total_orders ?? 0 }}
-        </p>
+    <app-company-drawer
+      *ngIf="onboardDrawerOpen"
+      mode="create"
+      (close)="onboardDrawerOpen = false"
+      (saved)="loadDashboard()">
+    </app-company-drawer>
+  </ng-container>
+  <ng-template #companyDashboard>
+    <div class="mb-6">
+      <h1 class="font-heading text-2xl font-bold text-jblue sm:text-[28px]">Company Dashboard</h1>
+      <p class="mt-1 text-sm text-slate-500">
+        {{ authService.currentUser?.company?.name || 'Your Company' }} &middot; Signed in as {{ authService.roleLabel }}
+      </p>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+        <div>
+          <h3 class="font-heading text-base font-bold text-jblue">Recent Company Activity</h3>
+          <p class="text-xs text-slate-500">Latest audit events inside your company</p>
+        </div>
+        <a routerLink="/logs" class="text-sm font-semibold text-jred hover:underline">View all</a>
       </div>
-      <div class="rounded-lg bg-amber-50 p-4">
-        <p class="text-xs text-amber-700">
-          Pending
-        </p>
-        <p class="mt-1 text-xl font-bold text-amber-700">
-          {{ dashboard?.metrics?.pending_orders ?? 0 }}
-        </p>
-      </div>
-      <div class="rounded-lg bg-green-50 p-4">
-        <p class="text-xs text-green-700">
-          Delivered
-        </p>
-        <p class="mt-1 text-xl font-bold text-green-700">
-          {{ dashboard?.metrics?.delivered_orders ?? 0 }}
-        </p>
-      </div>
-      <div class="rounded-lg p-4" style="background-color: #fff0f3;">
-        <p class="text-xs" style="color: #DC1D47;">
-          Success Rate
-        </p>
-        <p class="mt-1 text-xl font-bold" style="color: #DC1D47;">
-          {{ dashboard?.metrics?.success_rate ?? 0 }}%
+      <div class="space-y-3 p-5">
+        <div *ngFor="let log of recentLogs" class="flex items-start gap-3">
+          <div [ngClass]="log.outcome === 'SUCCESS' ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-jred'"
+            class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
+            <i-lucide [name]="log.outcome === 'SUCCESS' ? 'circle-check' : 'circle-x'" [size]="16"></i-lucide>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm text-slate-700">{{ log.message }}</p>
+            <p class="text-xs text-slate-400">
+              {{ log.actor_name || 'User' }} &middot; {{ log.action }} &middot; {{ formatDateTime(log.created_on) }}
+            </p>
+          </div>
+        </div>
+        <p *ngIf="!loading && recentLogs.length === 0" class="py-6 text-center text-sm text-slate-400">
+          No company activity yet.
         </p>
       </div>
     </div>
-  </div>
-  <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
-    <div class="bg-white border border-gray-200 rounded-xl overflow-hidden min-w-0">
-      <div class="px-5 py-5 border-b border-gray-200">
-        <h2 class="text-lg font-semibold" style="color: #163758;">
-          Recent Orders
-        </h2>
-        <p class="text-sm text-gray-500 mt-1">
-          Latest 5 orders
-        </p>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full min-w-[650px]">
-          <thead class="bg-gray-50 border-b border-gray-200">
-            <tr>
-              <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                Order
-              </th>
-              <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                Customer
-              </th>
-              <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                Amount
-              </th>
-              <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                Status
-              </th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-gray-100">
-            <tr *ngFor="let order of recentOrders" class="hover:bg-gray-50 transition">
-              <td class="px-5 py-4">
-                <span class="font-semibold text-sm" style="color: #163758;">
-                  {{ order.order_id }}
-                </span>
-                <p class="text-xs text-gray-400 mt-1">
-                  {{ formatDate(order.created_at) }}
-                </p>
-              </td>
-              <td class="px-5 py-4">
-                <span class="text-sm font-medium text-gray-700">
-                  {{ order.customer_name }}
-                </span>
-                <p class="text-xs text-gray-400 mt-1">
-                  {{ order.customer_mobile }}
-                </p>
-              </td>
-              <td class="px-5 py-4">
-                <span class="text-sm font-semibold" style="color: #163758;">
-                  ₹{{ order.amount | number:'1.0-2' }}
-                </span>
-              </td>
-              <td class="px-5 py-4">
-                <span class="inline-flex px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap" [ngClass]="getOrderStatusClass(order.status)">
-                  {{ order.status | titlecase }}
-                </span>
-              </td>
-            </tr>
-            <tr *ngIf="recentOrders.length === 0">
-              <td colspan="4" class="px-5 py-10 text-center">
-                <p class="text-sm text-gray-500">
-                  No orders available.
-                </p>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-    <div class="bg-white border border-gray-200 rounded-xl overflow-hidden min-w-0">
-      <div class="px-5 py-5 border-b border-gray-200">
-        <h2 class="text-lg font-semibold" style="color: #163758;">
-          Recent Riders
-        </h2>
-        <p class="text-sm text-gray-500 mt-1">
-          Latest 5 rider activities
-        </p>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full min-w-[650px]">
-          <thead class="bg-gray-50 border-b border-gray-200">
-            <tr>
-              <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                Rider
-              </th>
-              <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                Mobile
-              </th>
-              <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                Status
-              </th>
-              <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                Availability
-              </th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-gray-100">
-            <tr *ngFor="let rider of recentRiders" class="hover:bg-gray-50 transition">
-              <td class="px-5 py-4">
-                <span class="font-semibold text-sm" style="color: #163758;">
-                  {{ rider.name }}
-                </span>
-                <p class="text-xs text-gray-400 mt-1">
-                  {{ rider.email }}
-                </p>
-              </td>
-              <td class="px-5 py-4">
-                <span class="text-sm text-gray-600">
-                  {{ rider.mobile }}
-                </span>
-              </td>
-              <td class="px-5 py-4">
-                <span class="inline-flex px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap" [ngClass]="getRiderStatusClass(rider.status)">
-                  {{ rider.status | titlecase }}
-                </span>
-              </td>
-              <td class="px-5 py-4">
-                <span class="inline-flex px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap" [ngClass]="getAvailabilityClass(rider.availability)">
-                  {{ rider.availability | titlecase }}
-                </span>
-              </td>
-            </tr>
-            <tr *ngIf="recentRiders.length === 0">
-              <td colspan="4" class="px-5 py-10 text-center">
-                <p class="text-sm text-gray-500">
-                  No riders available.
-                </p>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
+  </ng-template>
 </div>

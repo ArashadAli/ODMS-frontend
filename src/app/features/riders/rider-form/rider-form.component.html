@@ -15,8 +15,7 @@
     </div>
     <div class="relative min-h-0 flex-1 overflow-y-auto">
         <div *ngIf="loading" class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-white">
-            <div class="h-9 w-9 animate-spin rounded-full border-4 border-gray-200 border-t-[#163758]">
-            </div>
+            <div class="h-9 w-9 animate-spin rounded-full border-4 border-gray-200 border-t-[#163758]"></div>
             <p class="text-sm font-medium text-gray-500">
                 {{ mode === 'view' ? 'Loading rider details...' :
                 mode === 'edit' ? 'Loading rider information...' :
@@ -26,14 +25,6 @@
         <div class="px-5 py-5" [class.invisible]="loading">
             <form [formGroup]="riderForm" (ngSubmit)="submit()" class="space-y-5">
                 <div>
-                    <label class="mb-2 block text-sm font-medium text-gray-700">
-                        Profile Image
-                    </label>
-                    <app-image-upload [previewUrl]="existingImageUrl" [disabled]="mode === 'view' || loading"
-                        [maxSizeMB]="2" (fileSelected)="onImageSelected($event)">
-                    </app-image-upload>
-                </div>
-                <div>
                     <label class="mb-1.5 block text-sm font-medium text-gray-700">
                         Name <span class="text-[#DC1D47]">*</span>
                     </label>
@@ -41,16 +32,6 @@
                         class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-[#163758] focus:ring-1 focus:ring-[#163758] disabled:bg-gray-100" />
                     <p *ngIf="isInvalid('name')" class="mt-1 text-xs text-red-500">
                         {{ getErrorMessage('name') }}
-                    </p>
-                </div>
-                <div>
-                    <label class="mb-1.5 block text-sm font-medium text-gray-700">
-                        Email <span class="text-[#DC1D47]">*</span>
-                    </label>
-                    <input type="email" formControlName="email" placeholder="Enter email"
-                        class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-[#163758] focus:ring-1 focus:ring-[#163758] disabled:bg-gray-100" />
-                    <p *ngIf="isInvalid('email')" class="mt-1 text-xs text-red-500">
-                        {{ getErrorMessage('email') }}
                     </p>
                 </div>
                 <div>
@@ -67,7 +48,7 @@
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                         <label class="mb-1.5 block text-sm font-medium text-gray-700">
-                            Vehicle Type <span class="text-[#DC1D47]">*</span>
+                            Vehicle Type
                         </label>
                         <select formControlName="vehicle_type"
                             class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#163758] focus:ring-1 focus:ring-[#163758] disabled:bg-gray-100">
@@ -77,47 +58,24 @@
                             <option value="car">Car</option>
                             <option value="van">Van</option>
                         </select>
-                        <p *ngIf="isInvalid('vehicle_type')" class="mt-1 text-xs text-red-500">
-                            Vehicle type is required
-                        </p>
                     </div>
                     <div>
                         <label class="mb-1.5 block text-sm font-medium text-gray-700">
-                            Vehicle Number <span class="text-[#DC1D47]">*</span>
+                            Vehicle Number
                         </label>
-                        <input type="text" formControlName="vehicle_number" placeholder="e.g. HR01AB1234"
+                        <input type="text" formControlName="vehicle_number" placeholder="e.g. MH01AB1234"
                             class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm uppercase outline-none focus:border-[#163758] focus:ring-1 focus:ring-[#163758] disabled:bg-gray-100" />
-                        <p *ngIf="isInvalid('vehicle_number')" class="mt-1 text-xs text-red-500">
-                            Vehicle number is required
-                        </p>
                     </div>
                 </div>
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                        <label class="mb-1.5 block text-sm font-medium text-gray-700">
-                            Status
-                        </label>
-                        <select formControlName="status"
-                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#163758] focus:ring-1 focus:ring-[#163758] disabled:bg-gray-100">
-                            <option value="active">Active</option>
-                            <option value="inactive">Inactive</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="mb-1.5 block text-sm font-medium text-gray-700">
-                            Availability
-                        </label>
-                        <select formControlName="availability"
-                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#163758] focus:ring-1 focus:ring-[#163758] disabled:bg-gray-100">
-                            <ng-container *ngIf="riderForm.get('status')?.value === 'active'">
-                                <option value="available">Available</option>
-                                <option value="busy">Busy</option>
-                            </ng-container>
-                            <ng-container *ngIf="riderForm.get('status')?.value === 'inactive'">
-                                <option value="unavailable">Unavailable</option>
-                            </ng-container>
-                        </select>
-                    </div>
+                <div>
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700">
+                        Status
+                    </label>
+                    <select formControlName="status"
+                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#163758] focus:ring-1 focus:ring-[#163758] disabled:bg-gray-100">
+                        <option value="ACTIVE">Active</option>
+                        <option value="INACTIVE">Inactive</option>
+                    </select>
                 </div>
             </form>
         </div>

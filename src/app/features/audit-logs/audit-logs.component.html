@@ -1,0 +1,164 @@
+<div class="mx-auto max-w-[1400px]">
+  <div class="mb-3">
+    <app-breadcrumb></app-breadcrumb>
+  </div>
+  <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="font-heading text-2xl font-bold text-jblue sm:text-[28px]">Audit Logs</h1>
+      <p class="mt-1 text-sm text-slate-500">Every success and failure with exact validation stage and sanitized input</p>
+    </div>
+    <button type="button" (click)="loadLogs()"
+      class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-jblue transition hover:bg-slate-50">
+      <i-lucide name="refresh-cw" [size]="16"></i-lucide>
+      <span>Refresh</span>
+    </button>
+  </div>
+  <div class="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="inline-flex rounded-xl bg-white p-1 ring-1 ring-slate-200">
+        <button type="button" (click)="setOutcomeFilter('ALL')"
+          [ngClass]="outcomeFilter === 'ALL' ? 'bg-jblue text-white shadow' : 'text-slate-500 hover:text-jblue'"
+          class="rounded-lg px-3.5 py-1.5 text-sm font-medium transition">All</button>
+        <button type="button" (click)="setOutcomeFilter('SUCCESS')"
+          [ngClass]="outcomeFilter === 'SUCCESS' ? 'bg-jblue text-white shadow' : 'text-slate-500 hover:text-jblue'"
+          class="rounded-lg px-3.5 py-1.5 text-sm font-medium transition">Success</button>
+        <button type="button" (click)="setOutcomeFilter('FAILED')"
+          [ngClass]="outcomeFilter === 'FAILED' ? 'bg-jblue text-white shadow' : 'text-slate-500 hover:text-jblue'"
+          class="rounded-lg px-3.5 py-1.5 text-sm font-medium transition">Failed</button>
+      </div>
+      <select [ngModel]="stageFilter" (ngModelChange)="onStageChange($event)"
+        class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-700 outline-none focus:border-jblue">
+        <option value="ALL">All Stages</option>
+        <option value="SCHEMA_VALIDATION">Schema Validation</option>
+        <option value="BUSINESS_RULE">Business Rule</option>
+        <option value="AUTH_OR_PERMISSION">Auth / Permission</option>
+        <option value="NOT_FOUND">Not Found</option>
+        <option value="DATABASE">Database</option>
+      </select>
+    </div>
+    <div class="flex w-full items-center gap-3 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 transition focus-within:border-jblue focus-within:ring-4 focus-within:ring-jblue/10 lg:w-80">
+      <i-lucide name="search" [size]="16" class="shrink-0 text-slate-400"></i-lucide>
+      <input type="text" [ngModel]="searchQuery" (ngModelChange)="onSearchChange($event)"
+        placeholder="Filter by action (e.g. CREATE_COMPANY)"
+        class="w-full border-0 bg-transparent p-0 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:ring-0" />
+      <button *ngIf="searchQuery" type="button" (click)="onSearchChange('')" title="Clear search"
+        class="shrink-0 rounded-md p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600">
+        <i-lucide name="x" [size]="14"></i-lucide>
+      </button>
+    </div>
+  </div>
+  <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[880px] text-sm">
+        <thead class="bg-jblue text-white">
+          <tr>
+            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">Time</th>
+            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">Actor</th>
+            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">Action</th>
+            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">Outcome</th>
+            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">Stage</th>
+            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">HTTP</th>
+            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">Message</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr *ngIf="loading">
+            <td colspan="7" class="px-5 py-14 text-center text-slate-400">
+              <div class="flex flex-col items-center gap-2">
+                <i-lucide name="loader-circle" [size]="28" class="animate-spin text-jblue"></i-lucide>
+                <span>Loading audit logs...</span>
+              </div>
+            </td>
+          </tr>
+          <ng-container *ngIf="!loading">
+            <ng-container *ngFor="let log of logs">
+              <tr (click)="toggleExpand(log.id)" [class.bg-slate-50]="expandedLogId === log.id"
+                class="cursor-pointer transition hover:bg-slate-50">
+                <td class="whitespace-nowrap px-5 py-4 text-xs text-slate-500">{{ formatDate(log.created_on) }}</td>
+                <td class="px-5 py-4">
+                  <p class="font-medium text-slate-700">{{ log.actor_name || log.actor_email || 'Unknown' }}</p>
+                  <p class="text-xs text-slate-400">{{ log.actor_role || '—' }}</p>
+                </td>
+                <td class="px-5 py-4">
+                  <p class="font-semibold text-jblue">{{ log.action }}</p>
+                  <p class="text-xs text-slate-400">{{ log.module }}</p>
+                </td>
+                <td class="px-5 py-4">
+                  <span [ngClass]="log.outcome === 'SUCCESS'
+                      ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20'
+                      : 'bg-rose-50 text-jred ring-jred/20'"
+                    class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset">
+                    <i-lucide [name]="log.outcome === 'SUCCESS' ? 'circle-check' : 'circle-x'" [size]="12"></i-lucide>
+                    {{ log.outcome === 'SUCCESS' ? 'Success' : 'Failed' }}
+                  </span>
+                </td>
+                <td class="px-5 py-4">
+                  <span *ngIf="log.failure_stage && log.failure_stage !== 'NONE'"
+                    [ngClass]="getStageBadgeClass(log.failure_stage)"
+                    class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset">
+                    {{ log.failure_stage }}
+                  </span>
+                  <span *ngIf="!log.failure_stage || log.failure_stage === 'NONE'" class="text-xs text-slate-400">—</span>
+                </td>
+                <td class="px-5 py-4">
+                  <span [ngClass]="log.http_status < 300 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-jred'"
+                    class="rounded-md px-2 py-0.5 font-mono text-xs font-semibold">
+                    {{ log.http_status }}
+                  </span>
+                </td>
+                <td class="max-w-xs px-5 py-4 text-slate-600">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="truncate">{{ log.message }}</span>
+                    <i-lucide [name]="expandedLogId === log.id ? 'chevron-up' : 'chevron-down'" [size]="16" class="shrink-0 text-slate-400"></i-lucide>
+                  </div>
+                </td>
+              </tr>
+              <tr *ngIf="expandedLogId === log.id">
+                <td colspan="7" class="bg-slate-50 px-5 pb-5 pt-2">
+                  <div class="grid gap-4 lg:grid-cols-2">
+                    <div class="rounded-xl border border-slate-200 bg-white p-4 text-sm">
+                      <p class="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">Why did this happen?</p>
+                      <p class="text-slate-700 break-words">{{ log.message }}</p>
+                      <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+                        <span class="text-slate-400">Level</span>
+                        <span class="font-semibold text-jblue">{{ log.level }}</span>
+                        <span class="text-slate-400">Endpoint</span>
+                        <span class="font-mono text-jblue">{{ log.http_method }} {{ log.endpoint }}</span>
+                        <span class="text-slate-400">Failure stage</span>
+                        <span class="font-semibold text-jblue">{{ log.failure_stage }}</span>
+                        <span class="text-slate-400">Entity ID</span>
+                        <span class="truncate font-mono text-slate-600">{{ log.entity_id || '—' }}</span>
+                      </div>
+                    </div>
+                    <div class="rounded-xl bg-jblue p-4">
+                      <p class="mb-2 text-xs font-bold uppercase tracking-wider text-white/50">Submitted Payload (Sanitized)</p>
+                      <pre class="max-h-48 overflow-auto text-xs leading-relaxed text-emerald-300">{{ prettyPayload(log.payload) }}</pre>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </ng-container>
+            <tr *ngIf="logs.length === 0">
+              <td colspan="7" class="px-5 py-14 text-center">
+                <div class="flex flex-col items-center gap-2 text-slate-400">
+                  <i-lucide name="inbox" [size]="32"></i-lucide>
+                  <span>No audit logs match this filter</span>
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+    <div *ngIf="totalLogs > 0" class="border-t border-slate-100 px-5 py-3">
+      <app-pagination
+        [currentPage]="currentPage"
+        [totalPages]="totalPages"
+        [pageSize]="pageSize"
+        [loading]="loading"
+        (pageChange)="onPageChange($event)"
+        (pageSizeChange)="onPageSizeChange($event)">
+      </app-pagination>
+    </div>
+  </div>
+</div>
