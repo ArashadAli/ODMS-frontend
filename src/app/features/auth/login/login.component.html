@@ -48,10 +48,10 @@
             <label for="email" class="mb-1.5 block text-sm font-medium text-jblue">
               Email <span class="text-jred">*</span>
             </label>
-            <div class="relative">
-              <i-lucide name="mail" [size]="16" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i-lucide>
+            <div class="flex items-center gap-3 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 transition focus-within:border-jblue focus-within:ring-4 focus-within:ring-jblue/10">
+              <i-lucide name="mail" [size]="16" class="shrink-0 text-slate-400"></i-lucide>
               <input id="email" type="email" formControlName="email" placeholder="name@company.com"
-                class="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-jblue focus:ring-4 focus:ring-jblue/10 disabled:bg-slate-100" />
+                class="w-full border-0 bg-transparent p-0 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60" />
             </div>
             <small *ngIf="email?.touched && email?.hasError('required')" class="mt-1 block text-xs text-jred">Email is required</small>
             <small *ngIf="email?.touched && email?.hasError('email')" class="mt-1 block text-xs text-jred">Please enter a valid email</small>
@@ -60,13 +60,13 @@
             <label for="password" class="mb-1.5 block text-sm font-medium text-jblue">
               Password <span class="text-jred">*</span>
             </label>
-            <div class="relative">
-              <i-lucide name="lock" [size]="16" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i-lucide>
+            <div class="flex items-center gap-3 rounded-xl border border-slate-300 bg-white py-1.5 pl-3.5 pr-2 transition focus-within:border-jblue focus-within:ring-4 focus-within:ring-jblue/10">
+              <i-lucide name="lock" [size]="16" class="shrink-0 text-slate-400"></i-lucide>
               <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password" placeholder="Enter your password"
-                class="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-12 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-jblue focus:ring-4 focus:ring-jblue/10 disabled:bg-slate-100" />
+                class="w-full border-0 bg-transparent py-1 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60" />
               <button type="button" (click)="togglePassword()" [disabled]="isLoading"
                 [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
-                class="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-jblue">
+                class="flex shrink-0 items-center justify-center rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-jblue">
                 <i-lucide [name]="showPassword ? 'eye-closed' : 'eye'" [size]="18"></i-lucide>
               </button>
             </div>

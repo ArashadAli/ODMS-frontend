@@ -11,11 +11,12 @@ import { AuditLogsService } from 'src/app/core/services/audit-logs.service';
 import { Company, MonthlyTrendPoint } from 'src/app/core/models/company.model';
 import { AuditLog } from 'src/app/core/models/audit-log.model';
 import { CompanyDrawerComponent } from '../companies/company-drawer/company-drawer.component';
+import { AppDatePipe } from 'src/app/shared/pipes/app-date.pipe';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule, CompanyDrawerComponent],
+  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule, CompanyDrawerComponent, AppDatePipe],
   templateUrl: './dashboard.component.html'
 })
 export class DashboardComponent implements OnInit, OnDestroy {
@@ -129,25 +130,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.selectedYear = data.selected_year ?? this.currentYear;
     this.availableYears = data.available_years?.length ? data.available_years : [this.currentYear];
     this.monthlyTrend = data.monthly_trend || [];
-  }
-
-  formatDate(date?: string): string {
-    if (!date) return '—';
-    return new Date(date).toLocaleDateString('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric'
-    });
-  }
-
-  formatDateTime(date?: string): string {
-    if (!date) return '—';
-    return new Date(date).toLocaleString('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
   }
 
   ngOnDestroy(): void {

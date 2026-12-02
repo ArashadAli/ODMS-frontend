@@ -7,10 +7,8 @@ import { CustomToastService } from '../services/toast.service';
 @Injectable()
 export class CredentialsInterceptor implements HttpInterceptor {
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    const token = localStorage.getItem('auth_token');
     const authReq = req.clone({
-      withCredentials: true,
-      setHeaders: token ? { Authorization: `Bearer ${token}` } : {}
+      withCredentials: true
     });
     return next.handle(authReq);
   }
@@ -36,7 +34,6 @@ export class AuthInterceptor implements HttpInterceptor {
             this.toastService.error(message, 'Bad Request');
             break;
           case 401:
-            localStorage.removeItem('auth_token');
             this.toastService.error(message || 'Please login again.', 'Unauthorized');
             this.router.navigate(['/login']);
             break;

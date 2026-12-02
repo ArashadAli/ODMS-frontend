@@ -9,6 +9,7 @@ import { AuthService } from 'src/app/core/services/auth.service';
 import { AuditLogsService } from 'src/app/core/services/audit-logs.service';
 import { BreadcrumbComponent } from 'src/app/shared/components/breadcrumb/breadcrumb.component';
 import { PaginationComponent } from 'src/app/shared/components/pagination/pagination.component';
+import { AppDatePipe } from 'src/app/shared/pipes/app-date.pipe';
 
 @Component({
   selector: 'app-audit-logs',
@@ -18,7 +19,8 @@ import { PaginationComponent } from 'src/app/shared/components/pagination/pagina
     FormsModule,
     LucideAngularModule,
     BreadcrumbComponent,
-    PaginationComponent
+    PaginationComponent,
+    AppDatePipe
   ],
   templateUrl: './audit-logs.component.html'
 })
@@ -122,16 +124,6 @@ export class AuditLogsComponent implements OnInit, OnDestroy {
       default:
         return 'bg-slate-100 text-slate-600 ring-slate-500/20';
     }
-  }
-
-  formatDate(date?: string): string {
-    if (!date) return '—';
-    return new Date(date).toLocaleString('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
   }
 
   prettyPayload(payload: any): string {

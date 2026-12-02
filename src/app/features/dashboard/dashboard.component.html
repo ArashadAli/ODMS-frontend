@@ -74,7 +74,7 @@
               <p class="truncate font-mono text-xs text-slate-400">{{ c.code }}</p>
             </div>
             <div class="hidden text-right text-xs text-slate-500 sm:block">
-              {{ formatDate(c.created_on) }}
+              {{ c.created_on | appDate }}
             </div>
             <span [ngClass]="c.status === 'ACTIVE'
                 ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20'
@@ -136,7 +136,7 @@
           <div class="min-w-0 flex-1">
             <p class="truncate text-sm text-slate-700">{{ log.message }}</p>
             <p class="text-xs text-slate-400">
-              {{ log.actor_name || 'System' }} &middot; {{ log.action }} &middot; {{ formatDateTime(log.created_on) }}
+              {{ log.actor_name || 'System' }} &middot; {{ log.action }} &middot; {{ log.created_on | appDate:'datetime' }}
             </p>
           </div>
         </div>
@@ -176,7 +176,7 @@
           <div class="min-w-0 flex-1">
             <p class="truncate text-sm text-slate-700">{{ log.message }}</p>
             <p class="text-xs text-slate-400">
-              {{ log.actor_name || 'User' }} &middot; {{ log.action }} &middot; {{ formatDateTime(log.created_on) }}
+              {{ log.actor_name || 'User' }} &middot; {{ log.action }} &middot; {{ log.created_on | appDate:'datetime' }}
             </p>
           </div>
         </div>

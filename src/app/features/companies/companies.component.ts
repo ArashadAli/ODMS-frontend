@@ -12,6 +12,7 @@ import { BreadcrumbComponent } from 'src/app/shared/components/breadcrumb/breadc
 import { PaginationComponent } from 'src/app/shared/components/pagination/pagination.component';
 import { ConfirmationDialogComponent } from 'src/app/shared/components/confirmation-dialog/confirmation-dialog.component';
 import { CompanyDrawerComponent } from './company-drawer/company-drawer.component';
+import { AppDatePipe } from 'src/app/shared/pipes/app-date.pipe';
 
 @Component({
   selector: 'app-companies',
@@ -23,7 +24,8 @@ import { CompanyDrawerComponent } from './company-drawer/company-drawer.componen
     BreadcrumbComponent,
     PaginationComponent,
     ConfirmationDialogComponent,
-    CompanyDrawerComponent
+    CompanyDrawerComponent,
+    AppDatePipe
   ],
   templateUrl: './companies.component.html'
 })
@@ -180,15 +182,6 @@ export class CompaniesComponent implements OnInit, OnDestroy {
       this.statusDialogOpen = false;
       this.companyToToggle = null;
     }
-  }
-
-  formatDate(date?: string): string {
-    if (!date) return '—';
-    return new Date(date).toLocaleDateString('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric'
-    });
   }
 
   ngOnDestroy(): void {

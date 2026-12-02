@@ -74,7 +74,7 @@
             <ng-container *ngFor="let log of logs">
               <tr (click)="toggleExpand(log.id)" [class.bg-slate-50]="expandedLogId === log.id"
                 class="cursor-pointer transition hover:bg-slate-50">
-                <td class="whitespace-nowrap px-5 py-4 text-xs text-slate-500">{{ formatDate(log.created_on) }}</td>
+                <td class="whitespace-nowrap px-5 py-4 text-xs text-slate-500">{{ log.created_on | appDate:'datetime' }}</td>
                 <td class="px-5 py-4">
                   <p class="font-medium text-slate-700">{{ log.actor_name || log.actor_email || 'Unknown' }}</p>
                   <p class="text-xs text-slate-400">{{ log.actor_role || '—' }}</p>

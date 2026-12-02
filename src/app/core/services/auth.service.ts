@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable, BehaviorSubject, of } from 'rxjs';
-import { map, switchMap, tap } from 'rxjs/operators';
+import { map, switchMap } from 'rxjs/operators';
 import { ApiService } from './api.service';
 import {LoginResponse, ProfileResponse, LogoutResponse, User} from '../models/auth-response.model';
 
@@ -37,11 +37,6 @@ export class AuthService {
 
   login(credentials: { email: string; password: string }): Observable<User> {
     return this.apiService.post<LoginResponse>('/login/', credentials).pipe(
-      tap(res => {
-        if (res?.authentication_token) {
-          localStorage.setItem('auth_token', res.authentication_token);
-        }
-      }),
       switchMap(() => this.profile()),
       map(profileRes => {
         const user = this.extractUser(profileRes);
@@ -87,8 +82,6 @@ export class AuthService {
   clearUser(): void {
     this.userSubject.next(null);
     this.profileLoaded = false;
-    localStorage.removeItem('auth_token');
-    localStorage.removeItem('odms_user');
   }
 
   hasPermission(permission: string): boolean {

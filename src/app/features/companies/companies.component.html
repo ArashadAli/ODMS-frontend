@@ -93,7 +93,7 @@
                   {{ c.status === 'ACTIVE' ? '● Active' : '● Inactive' }}
                 </span>
               </td>
-              <td class="px-5 py-4 text-slate-500">{{ formatDate(c.created_on) }}</td>
+              <td class="px-5 py-4 text-slate-500">{{ c.created_on | appDate }}</td>
               <td class="px-5 py-4">
                 <div class="flex items-center gap-1">
                   <button type="button" title="View details" (click)="openViewModal(c)"
@@ -180,7 +180,7 @@
       </div>
       <div class="flex justify-between">
         <span class="text-slate-500">Onboarded</span>
-        <span class="text-slate-700">{{ formatDate(viewingCompany.created_on) }}</span>
+        <span class="text-slate-700">{{ viewingCompany.created_on | appDate }}</span>
       </div>
       <div class="mt-3 flex items-start gap-2 rounded-xl bg-jblue/5 px-3.5 py-2.5 text-xs text-jblue">
         <i-lucide name="info" [size]="15" class="mt-0.5 shrink-0"></i-lucide>
