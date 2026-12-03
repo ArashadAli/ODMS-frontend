@@ -3,7 +3,7 @@ export interface Company {
   name: string;
   code: string;
   address: string;
-  status: 'ACTIVE' | 'INACTIVE';
+  status: boolean;
   created_by?: string | null;
   created_on?: string;
   updated_on?: string;
@@ -27,16 +27,7 @@ export interface OnboardCompanyPayload {
 export interface OnboardCompanyResponse {
   success: boolean;
   message: string;
-  data: {
-    company: Company;
-    company_admin: {
-      id: string;
-      name: string;
-      email: string;
-      mobile_number: string;
-      company_id: string;
-    };
-  };
+  data: Company[];
 }
 
 export interface UpdateCompanyResponse {

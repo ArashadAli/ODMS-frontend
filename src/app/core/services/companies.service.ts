@@ -27,8 +27,10 @@ export class CompaniesService {
     const query: string[] = [];
     if (params.page) query.push(`__page=${params.page}`);
     if (params.limit) query.push(`__limit=${params.limit}`);
-    if (params.status && params.status !== 'ALL') {
-      query.push(`__status__equal=${encodeURIComponent(params.status)}`);
+    if (params.status === 'ACTIVE') {
+      query.push('__status__bool=true');
+    } else if (params.status === 'INACTIVE') {
+      query.push('__status__bool=false');
     }
     if (params.search && params.search.trim()) {
       query.push(`__name__contains=${encodeURIComponent(params.search.trim())}`);
@@ -58,8 +60,8 @@ export class CompaniesService {
     return this.apiService.patch<UpdateCompanyResponse>(`/companies/${id}`, payload);
   }
 
-  updateCompanyStatus(id: string, status: 'ACTIVE' | 'INACTIVE'): Observable<UpdateCompanyResponse> {
-    return this.apiService.patch<UpdateCompanyResponse>(`/companies/${id}/status`, { status });
+  updateCompanyStatus(id: string, status: boolean): Observable<UpdateCompanyResponse> {
+    return this.apiService.patch<UpdateCompanyResponse>(`/companies/${id}`, { status });
   }
 
   getCompanyStats(year?: number): Observable<CompanyStatsResponse> {

@@ -161,7 +161,7 @@ export class CompaniesComponent implements OnInit, OnDestroy {
   confirmStatusToggle(): void {
     if (!this.companyToToggle || this.togglingStatus) return;
     const target = this.companyToToggle;
-    const nextStatus = target.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+    const nextStatus = !target.status;
 
     this.togglingStatus = true;
     this.companiesService
@@ -169,7 +169,7 @@ export class CompaniesComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$), finalize(() => (this.togglingStatus = false)))
       .subscribe({
         next: res => {
-          this.toastService.success(res.message || `${target.name} is now ${nextStatus}`);
+          this.toastService.success(res.message || `${target.name} is now ${nextStatus ? 'Active' : 'Inactive'}`);
           this.statusDialogOpen = false;
           this.companyToToggle = null;
           this.loadCompanies();

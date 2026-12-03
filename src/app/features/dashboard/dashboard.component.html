@@ -76,11 +76,11 @@
             <div class="hidden text-right text-xs text-slate-500 sm:block">
               {{ c.created_on | appDate }}
             </div>
-            <span [ngClass]="c.status === 'ACTIVE'
+            <span [ngClass]="c.status
                 ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20'
                 : 'bg-slate-100 text-slate-600 ring-slate-500/20'"
               class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset">
-              {{ c.status === 'ACTIVE' ? '● Active' : '● Inactive' }}
+              {{ c.status ? '● Active' : '● Inactive' }}
             </span>
           </div>
           <p *ngIf="!loading && recentCompanies.length === 0" class="py-8 text-center text-sm text-slate-400">

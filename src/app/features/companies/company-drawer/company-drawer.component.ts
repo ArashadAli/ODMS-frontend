@@ -112,7 +112,8 @@ export class CompanyDrawerComponent implements OnInit, OnDestroy {
         .pipe(takeUntil(this.destroy$), finalize(() => (this.saving = false)))
         .subscribe({
           next: res => {
-            this.toastService.success(`${res.data.company.name} onboarded successfully`);
+            const createdName = Array.isArray(res.data) ? res.data[0]?.name : raw.name.trim();
+            this.toastService.success(`${createdName || raw.name.trim()} onboarded successfully`);
             this.saved.emit();
             this.close.emit();
           },
