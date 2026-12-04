@@ -26,15 +26,6 @@
           [ngClass]="outcomeFilter === 'FAILED' ? 'bg-jblue text-white shadow' : 'text-slate-500 hover:text-jblue'"
           class="rounded-lg px-3.5 py-1.5 text-sm font-medium transition">Failed</button>
       </div>
-      <select [ngModel]="stageFilter" (ngModelChange)="onStageChange($event)"
-        class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-700 outline-none focus:border-jblue">
-        <option value="ALL">All Stages</option>
-        <option value="SCHEMA_VALIDATION">Schema Validation</option>
-        <option value="BUSINESS_RULE">Business Rule</option>
-        <option value="AUTH_OR_PERMISSION">Auth / Permission</option>
-        <option value="NOT_FOUND">Not Found</option>
-        <option value="DATABASE">Database</option>
-      </select>
     </div>
     <div class="flex w-full items-center gap-3 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 transition focus-within:border-jblue focus-within:ring-4 focus-within:ring-jblue/10 lg:w-80">
       <i-lucide name="search" [size]="16" class="shrink-0 text-slate-400"></i-lucide>
@@ -52,12 +43,19 @@
       <table class="w-full min-w-[880px] text-sm">
         <thead class="bg-jblue text-white">
           <tr>
-            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">Time</th>
+            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">
+              <app-sort-header label="Time" field="created_on" [sort]="sort" (sortChange)="onSort($event)"></app-sort-header>
+            </th>
             <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">Actor</th>
-            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">Action</th>
-            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">Outcome</th>
-            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">Stage</th>
-            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">HTTP</th>
+            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">
+              <app-sort-header label="Action" field="action" [sort]="sort" (sortChange)="onSort($event)"></app-sort-header>
+            </th>
+            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">
+              <app-sort-header label="Outcome" field="outcome" [sort]="sort" (sortChange)="onSort($event)"></app-sort-header>
+            </th>
+            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">
+              <app-sort-header label="HTTP" field="http_status" [sort]="sort" (sortChange)="onSort($event)"></app-sort-header>
+            </th>
             <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">Message</th>
           </tr>
         </thead>
@@ -91,14 +89,6 @@
                     <i-lucide [name]="log.outcome === 'SUCCESS' ? 'circle-check' : 'circle-x'" [size]="12"></i-lucide>
                     {{ log.outcome === 'SUCCESS' ? 'Success' : 'Failed' }}
                   </span>
-                </td>
-                <td class="px-5 py-4">
-                  <span *ngIf="log.failure_stage && log.failure_stage !== 'NONE'"
-                    [ngClass]="getStageBadgeClass(log.failure_stage)"
-                    class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset">
-                    {{ log.failure_stage }}
-                  </span>
-                  <span *ngIf="!log.failure_stage || log.failure_stage === 'NONE'" class="text-xs text-slate-400">—</span>
                 </td>
                 <td class="px-5 py-4">
                   <span [ngClass]="log.http_status < 300 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-jred'"

@@ -17,6 +17,7 @@ export class AuditLogsService {
     module?: string;
     failureStage?: string;
     search?: string;
+    orderBy?: string;
   } = {}): Observable<AuditLogListResponse> {
     const query: string[] = [];
     if (params.page) query.push(`__page=${params.page}`);
@@ -32,6 +33,9 @@ export class AuditLogsService {
     }
     if (params.search && params.search.trim()) {
       query.push(`__action__contains=${encodeURIComponent(params.search.trim())}`);
+    }
+    if (params.orderBy) {
+      query.push(`__order_by=${encodeURIComponent(params.orderBy)}`);
     }
 
     const url = `/logs${query.length ? '?' + query.join('&') : ''}`;

@@ -1,0 +1,22 @@
+<button
+  type="button"
+  (click)="sortChange.emit(field)"
+  class="group inline-flex items-center gap-1.5 text-left font-semibold uppercase tracking-wider transition hover:text-white/90 focus:outline-none">
+  <span>{{ label }}</span>
+  <span class="inline-flex items-center -space-x-1 transition-opacity duration-150" [ngClass]="isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'">
+    <i-lucide
+      name="arrow-up"
+      [size]="16"
+      [ngClass]="isActive && sort.direction === 'asc'
+        ? 'text-white'
+        : 'text-white/35 group-hover:text-white/65'">
+    </i-lucide>
+    <i-lucide
+      name="arrow-down"
+      [size]="16"
+      [ngClass]="isActive && sort.direction === 'desc'
+        ? 'text-white'
+        : 'text-white/35 group-hover:text-white/65'">
+    </i-lucide>
+  </span>
+</button>

@@ -3,7 +3,7 @@ export interface Company {
   name: string;
   code: string;
   address: string;
-  status: boolean;
+  is_active: boolean;
   created_by?: string | null;
   created_on?: string;
   updated_on?: string;

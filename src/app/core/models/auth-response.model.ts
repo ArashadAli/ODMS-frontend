@@ -8,7 +8,7 @@ export interface UserRoleInfo {
 export interface UserCompanyInfo {
   id: string;
   name: string;
-  status: boolean;
+  is_active: boolean;
 }
 
 export interface User {

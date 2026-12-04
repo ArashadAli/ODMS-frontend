@@ -10,6 +10,8 @@ import { AuditLogsService } from 'src/app/core/services/audit-logs.service';
 import { BreadcrumbComponent } from 'src/app/shared/components/breadcrumb/breadcrumb.component';
 import { PaginationComponent } from 'src/app/shared/components/pagination/pagination.component';
 import { AppDatePipe } from 'src/app/shared/pipes/app-date.pipe';
+import { SortHeaderComponent } from 'src/app/shared/components/sort-header/sort-header.component';
+import { SortState, toggleSort, toOrderByParam } from 'src/app/shared/utils/sort.utils';
 
 @Component({
   selector: 'app-audit-logs',
@@ -20,7 +22,8 @@ import { AppDatePipe } from 'src/app/shared/pipes/app-date.pipe';
     LucideAngularModule,
     BreadcrumbComponent,
     PaginationComponent,
-    AppDatePipe
+    AppDatePipe,
+    SortHeaderComponent
   ],
   templateUrl: './audit-logs.component.html'
 })
@@ -36,8 +39,8 @@ export class AuditLogsComponent implements OnInit, OnDestroy {
   totalPages = 0;
 
   outcomeFilter: 'ALL' | 'SUCCESS' | 'FAILED' = 'ALL';
-  stageFilter = 'ALL';
   searchQuery = '';
+  sort: SortState = { field: 'created_on', direction: 'desc' };
   expandedLogId: string | null = null;
 
   constructor(
@@ -63,8 +66,8 @@ export class AuditLogsComponent implements OnInit, OnDestroy {
         page: this.currentPage,
         limit: this.pageSize,
         outcome: this.outcomeFilter,
-        failureStage: this.stageFilter,
-        search: this.searchQuery
+        search: this.searchQuery,
+        orderBy: toOrderByParam(this.sort)
       })
       .pipe(takeUntil(this.destroy$), finalize(() => (this.loading = false)))
       .subscribe({
@@ -83,16 +86,16 @@ export class AuditLogsComponent implements OnInit, OnDestroy {
     this.loadLogs();
   }
 
-  onStageChange(stage: string): void {
-    this.stageFilter = stage;
-    this.currentPage = 1;
-    this.expandedLogId = null;
-    this.loadLogs();
-  }
-
   onSearchChange(value: string): void {
     this.searchQuery = value;
     this.searchSubject.next(value);
+  }
+
+  onSort(field: string): void {
+    this.sort = toggleSort(this.sort, field);
+    this.currentPage = 1;
+    this.expandedLogId = null;
+    this.loadLogs();
   }
 
   onPageChange(page: number): void {

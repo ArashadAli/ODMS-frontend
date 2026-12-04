@@ -67,6 +67,9 @@ import {
   Globe,
   MapPin,
   TrendingUp,
+  SquarePen,
+  ArrowUp,
+  ArrowDown
 } from 'lucide-angular';
 
 @NgModule({
@@ -143,7 +146,10 @@ import {
       RefreshCw,
       Globe,
       MapPin,
-      TrendingUp
+      TrendingUp,
+      SquarePen,
+      ArrowUp,
+      ArrowDown
     })
   ],
   providers: [

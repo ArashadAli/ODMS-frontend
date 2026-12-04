@@ -54,11 +54,19 @@
       <table class="w-full min-w-[780px] text-sm">
         <thead class="bg-jblue text-white">
           <tr>
-            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">Company</th>
-            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">Code</th>
+            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">
+              <app-sort-header label="Company" field="name" [sort]="sort" (sortChange)="onSort($event)"></app-sort-header>
+            </th>
+            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">
+              <app-sort-header label="Code" field="code" [sort]="sort" (sortChange)="onSort($event)"></app-sort-header>
+            </th>
             <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">Address</th>
-            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">Status</th>
-            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">Onboarded</th>
+            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">
+              <app-sort-header label="Onboarded" field="created_on" [sort]="sort" (sortChange)="onSort($event)"></app-sort-header>
+            </th>
+            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">
+              <app-sort-header label="Status" field="is_active" [sort]="sort" (sortChange)="onSort($event)"></app-sort-header>
+            </th>
             <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">Actions</th>
           </tr>
         </thead>
@@ -85,15 +93,15 @@
                 <span class="rounded-md bg-slate-100 px-2.5 py-1 font-mono text-xs font-semibold text-slate-700">{{ c.code }}</span>
               </td>
               <td class="px-5 py-4 text-slate-600">{{ c.address || '—' }}</td>
+              <td class="px-5 py-4 text-slate-500">{{ c.created_on | appDate }}</td>
               <td class="px-5 py-4">
-                <span [ngClass]="c.status
+                <span [ngClass]="c.is_active
                     ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20'
                     : 'bg-slate-100 text-slate-600 ring-slate-500/20'"
                   class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset">
-                  {{ c.status ? '● Active' : '● Inactive' }}
+                  {{ c.is_active ? 'Active' : 'Inactive' }}
                 </span>
               </td>
-              <td class="px-5 py-4 text-slate-500">{{ c.created_on | appDate }}</td>
               <td class="px-5 py-4">
                 <div class="flex items-center gap-1">
                   <button type="button" title="View details" (click)="openViewModal(c)"
@@ -102,12 +110,12 @@
                   </button>
                   <button *ngIf="authService.hasPermission('change_company')" type="button" title="Edit company" (click)="openEditDrawer(c)"
                     class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-jblue">
-                    <i-lucide name="pencil" [size]="16"></i-lucide>
+                    <i-lucide name="square-pen" [size]="16"></i-lucide>
                   </button>
                   <button *ngIf="authService.hasPermission('change_company_status')" type="button"
-                    [title]="c.status ? 'Deactivate company' : 'Activate company'"
+                    [title]="c.is_active ? 'Deactivate company' : 'Activate company'"
                     (click)="openStatusToggle(c)"
-                    [ngClass]="c.status
+                    [ngClass]="c.is_active
                       ? 'text-slate-500 hover:bg-rose-50 hover:text-jred'
                       : 'text-slate-500 hover:bg-emerald-50 hover:text-emerald-600'"
                     class="rounded-lg p-2 transition">
@@ -167,8 +175,8 @@
     <div class="space-y-3 p-6 text-sm">
       <div class="flex justify-between">
         <span class="text-slate-500">Status</span>
-        <span [ngClass]="viewingCompany.status ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'"
-          class="rounded-full px-2.5 py-0.5 text-xs font-semibold">{{ viewingCompany.status ? 'Active' : 'Inactive' }}</span>
+        <span [ngClass]="viewingCompany.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'"
+          class="rounded-full px-2.5 py-0.5 text-xs font-semibold">{{ viewingCompany.is_active ? 'Active' : 'Inactive' }}</span>
       </div>
       <div class="flex justify-between gap-4">
         <span class="text-slate-500">Company ID</span>
@@ -193,12 +201,12 @@
 <!-- Activate / Deactivate Confirmation Modal -->
 <app-confirmation-dialog
   [visible]="statusDialogOpen"
-  [title]="companyToToggle?.status ? 'Deactivate?' : 'Activate?'"
-  [message]="companyToToggle?.status
+  [title]="companyToToggle?.is_active ? 'Deactivate?' : 'Activate?'"
+  [message]="companyToToggle?.is_active
     ? 'All users of this company will immediately be blocked from logging in. Company:'
     : 'Users of this company will be able to log in and operate again. Company:'"
   [itemName]="companyToToggle?.name || ''"
-  [confirmText]="companyToToggle?.status ? 'Deactivate' : 'Activate'"
+  [confirmText]="companyToToggle?.is_active ? 'Deactivate' : 'Activate'"
   [cancelText]="'Cancel'"
   [loading]="togglingStatus"
   [loadingText]="'Updating...'"

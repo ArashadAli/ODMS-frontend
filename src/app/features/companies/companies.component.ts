@@ -13,6 +13,8 @@ import { PaginationComponent } from 'src/app/shared/components/pagination/pagina
 import { ConfirmationDialogComponent } from 'src/app/shared/components/confirmation-dialog/confirmation-dialog.component';
 import { CompanyDrawerComponent } from './company-drawer/company-drawer.component';
 import { AppDatePipe } from 'src/app/shared/pipes/app-date.pipe';
+import { SortHeaderComponent } from 'src/app/shared/components/sort-header/sort-header.component';
+import { SortState, toggleSort, toOrderByParam } from 'src/app/shared/utils/sort.utils';
 
 @Component({
   selector: 'app-companies',
@@ -25,7 +27,8 @@ import { AppDatePipe } from 'src/app/shared/pipes/app-date.pipe';
     PaginationComponent,
     ConfirmationDialogComponent,
     CompanyDrawerComponent,
-    AppDatePipe
+    AppDatePipe,
+    SortHeaderComponent
   ],
   templateUrl: './companies.component.html'
 })
@@ -42,6 +45,7 @@ export class CompaniesComponent implements OnInit, OnDestroy {
 
   statusFilter: 'ALL' | 'ACTIVE' | 'INACTIVE' = 'ALL';
   searchQuery = '';
+  sort: SortState = { field: 'created_on', direction: 'desc' };
 
   drawerOpen = false;
   drawerMode: 'create' | 'edit' = 'create';
@@ -79,7 +83,8 @@ export class CompaniesComponent implements OnInit, OnDestroy {
         page: this.currentPage,
         limit: this.pageSize,
         status: this.statusFilter,
-        search: this.searchQuery
+        search: this.searchQuery,
+        orderBy: toOrderByParam(this.sort)
       })
       .pipe(takeUntil(this.destroy$), finalize(() => (this.loading = false)))
       .subscribe({
@@ -100,6 +105,12 @@ export class CompaniesComponent implements OnInit, OnDestroy {
   onSearchChange(value: string): void {
     this.searchQuery = value;
     this.searchSubject.next(value);
+  }
+
+  onSort(field: string): void {
+    this.sort = toggleSort(this.sort, field);
+    this.currentPage = 1;
+    this.loadCompanies();
   }
 
   onPageChange(page: number): void {
@@ -161,7 +172,7 @@ export class CompaniesComponent implements OnInit, OnDestroy {
   confirmStatusToggle(): void {
     if (!this.companyToToggle || this.togglingStatus) return;
     const target = this.companyToToggle;
-    const nextStatus = !target.status;
+    const nextStatus = !target.is_active;
 
     this.togglingStatus = true;
     this.companiesService
