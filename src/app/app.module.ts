@@ -69,7 +69,13 @@ import {
   TrendingUp,
   SquarePen,
   ArrowUp,
-  ArrowDown
+  ArrowDown,
+  Shield,
+  ShieldPlus,
+  Store,
+  Users,
+  Maximize2,
+  Minimize2
 } from 'lucide-angular';
 
 @NgModule({
@@ -149,7 +155,13 @@ import {
       TrendingUp,
       SquarePen,
       ArrowUp,
-      ArrowDown
+      ArrowDown,
+      Shield,
+      ShieldPlus,
+      Store,
+      Users,
+      Maximize2,
+      Minimize2
     })
   ],
   providers: [

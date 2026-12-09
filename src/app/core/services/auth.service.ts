@@ -2,7 +2,8 @@ import { Injectable } from '@angular/core';
 import { Observable, BehaviorSubject, of } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 import { ApiService } from './api.service';
-import {LoginResponse, ProfileResponse, LogoutResponse, User} from '../models/auth-response.model';
+import { LoginResponse, ProfileResponse, LogoutResponse, User } from '../models/auth-response.model';
+import { APP_NAV_ITEMS } from '../config/navigation.config';
 
 @Injectable({
   providedIn: 'root'
@@ -25,10 +26,7 @@ export class AuthService {
   get roleLabel(): string {
     const roleName = this.currentUser?.role?.name;
     if (!roleName) return 'User';
-    return roleName
-      .split('_')
-      .map(w => w.charAt(0).toUpperCase() + w.slice(1))
-      .join(' ');
+    return roleName.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
   }
 
   get roleScope(): string {
@@ -86,6 +84,11 @@ export class AuthService {
 
   hasPermission(permission: string): boolean {
     return !!this.currentUser?.permissions?.includes(permission);
+  }
+
+  getDefaultRoute(): string {
+    const firstAllowed = APP_NAV_ITEMS.find(item => this.hasPermission(item.permission));
+    return firstAllowed ? firstAllowed.route : '/access-denied';
   }
 
   private extractUser(response: ProfileResponse | null | undefined): User | null {

@@ -4,6 +4,7 @@ import { LoginComponent } from './features/auth/login/login.component';
 import { PageNotFoundComponent } from './not-found/not-found.component';
 import { authGuard } from './core/guards/auth.guard';
 import { permissionGuard } from './core/guards/permission.guard';
+import { defaultRedirectGuard } from './core/guards/default-redirect.guard';
 
 const routes: Routes = [
   {
@@ -17,8 +18,9 @@ const routes: Routes = [
     children: [
       {
         path: '',
-        redirectTo: 'dashboard',
-        pathMatch: 'full'
+        pathMatch: 'full',
+        canActivate: [defaultRedirectGuard],
+        children: []
       },
       {
         path: 'dashboard',
@@ -35,6 +37,14 @@ const routes: Routes = [
         loadComponent: () =>
           import('./features/companies/companies.component')
             .then(m => m.CompaniesComponent)
+      },
+      {
+        path: 'roles',
+        canActivate: [permissionGuard('view_role')],
+        data: { breadcrumb: 'Roles & Permissions' },
+        loadComponent: () =>
+          import('./features/roles/roles.component')
+            .then(m => m.RolesComponent)
       },
       {
         path: 'logs',

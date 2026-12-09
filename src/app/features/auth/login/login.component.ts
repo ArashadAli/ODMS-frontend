@@ -45,7 +45,7 @@ export class LoginComponent {
     this.authService.login(credentials).subscribe({
       next: (user) => {
         this.toastService.success(`Welcome back, ${user.name || user.email}`);
-        this.router.navigate(['/dashboard']);
+        this.router.navigate([this.authService.getDefaultRoute()]);
       },
       error: (error) => {
         this.isLoading = false;

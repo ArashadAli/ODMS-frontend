@@ -2,14 +2,8 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { AuthService } from 'src/app/core/services/auth.service';
+import { APP_NAV_ITEMS, NavMenuItem } from 'src/app/core/config/navigation.config';
 import { LucideAngularModule } from 'lucide-angular';
-
-interface MenuItem {
-  label: string;
-  route: string;
-  icon: string;
-  permission: string;
-}
 
 @Component({
   selector: 'app-sidebar',
@@ -24,16 +18,11 @@ export class SidebarComponent {
 
   showAccessModal = false;
 
-  readonly menuItems: MenuItem[] = [
-    { label: 'Dashboard', route: '/dashboard', icon: 'layout-dashboard', permission: 'view_dashboard' },
-    { label: 'Companies', route: '/companies', icon: 'building-2', permission: 'view_company' },
-    { label: 'Riders', route: '/riders', icon: 'bike', permission: 'view_rider' },
-    { label: 'Audit Logs', route: '/logs', icon: 'scroll-text', permission: 'view_log' }
-  ];
+  readonly menuItems: NavMenuItem[] = APP_NAV_ITEMS;
 
   constructor(public authService: AuthService) {}
 
-  get visibleMenuItems(): MenuItem[] {
+  get visibleMenuItems(): NavMenuItem[] {
     return this.menuItems.filter(item => this.authService.hasPermission(item.permission));
   }
 
