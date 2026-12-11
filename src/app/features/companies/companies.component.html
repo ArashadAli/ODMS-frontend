@@ -13,11 +13,11 @@
         <i-lucide name="refresh-cw" [size]="16"></i-lucide>
         <span>Refresh</span>
       </button>
-      <button *ngIf="authService.hasPermission('add_company')" type="button" (click)="openCreateDrawer()"
+      <a *ngIf="authService.hasPermission('add_company')" routerLink="/companies/create"
         class="inline-flex items-center gap-2 rounded-xl bg-jred px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-jred/30 transition hover:bg-[#c2193e]">
         <i-lucide name="building-2" [size]="17"></i-lucide>
         <span>Onboard Company</span>
-      </button>
+      </a>
     </div>
   </div>
   <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -108,10 +108,11 @@
                     class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-jblue">
                     <i-lucide name="eye" [size]="16"></i-lucide>
                   </button>
-                  <button *ngIf="authService.hasPermission('change_company')" type="button" title="Edit company" (click)="openEditDrawer(c)"
+                  <a *ngIf="authService.hasPermission('change_company')" [routerLink]="['/companies', c.id, 'edit']"
+                    title="Edit company"
                     class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-jblue">
                     <i-lucide name="square-pen" [size]="16"></i-lucide>
-                  </button>
+                  </a>
                   <button *ngIf="authService.hasPermission('change_company_status')" type="button"
                     [title]="c.is_active ? 'Deactivate company' : 'Activate company'"
                     (click)="openStatusToggle(c)"
@@ -148,13 +149,6 @@
     </div>
   </div>
 </div>
-<app-company-drawer
-  *ngIf="drawerOpen"
-  [mode]="drawerMode"
-  [company]="selectedCompany"
-  (close)="closeDrawer()"
-  (saved)="onSaved()">
-</app-company-drawer>
 <div *ngIf="viewModalOpen && viewingCompany" class="fixed inset-0 z-[80] flex items-center justify-center p-4">
   <div class="absolute inset-0 bg-jblue/50 backdrop-blur-[2px]" (click)="closeViewModal()"></div>
   <div class="relative w-full max-w-md rounded-2xl bg-white shadow-2xl">
@@ -179,20 +173,12 @@
           class="rounded-full px-2.5 py-0.5 text-xs font-semibold">{{ viewingCompany.is_active ? 'Active' : 'Inactive' }}</span>
       </div>
       <div class="flex justify-between gap-4">
-        <span class="text-slate-500">Company ID</span>
-        <span class="truncate font-mono text-xs text-slate-700">{{ viewingCompany.id }}</span>
-      </div>
-      <div class="flex justify-between gap-4">
         <span class="text-slate-500">Address</span>
         <span class="text-right text-slate-700">{{ viewingCompany.address || '—' }}</span>
       </div>
       <div class="flex justify-between">
         <span class="text-slate-500">Onboarded</span>
         <span class="text-slate-700">{{ viewingCompany.created_on | appDate }}</span>
-      </div>
-      <div class="mt-3 flex items-start gap-2 rounded-xl bg-jblue/5 px-3.5 py-2.5 text-xs text-jblue">
-        <i-lucide name="info" [size]="15" class="mt-0.5 shrink-0"></i-lucide>
-        <span>Tenant operational data (stores, users, riders) remains strictly isolated inside the company.</span>
       </div>
     </div>
   </div>

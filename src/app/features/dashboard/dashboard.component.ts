@@ -10,13 +10,12 @@ import { CompaniesService } from 'src/app/core/services/companies.service';
 import { AuditLogsService } from 'src/app/core/services/audit-logs.service';
 import { Company, MonthlyTrendPoint } from 'src/app/core/models/company.model';
 import { AuditLog } from 'src/app/core/models/audit-log.model';
-import { CompanyDrawerComponent } from '../companies/company-drawer/company-drawer.component';
 import { AppDatePipe } from 'src/app/shared/pipes/app-date.pipe';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule, CompanyDrawerComponent, AppDatePipe],
+  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule, AppDatePipe],
   templateUrl: './dashboard.component.html'
 })
 export class DashboardComponent implements OnInit, OnDestroy {
@@ -40,8 +39,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   recentCompanies: Company[] = [];
   recentLogs: AuditLog[] = [];
-
-  onboardDrawerOpen = false;
 
   constructor(
     public authService: AuthService,

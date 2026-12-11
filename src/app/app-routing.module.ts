@@ -26,47 +26,104 @@ const routes: Routes = [
         path: 'dashboard',
         canActivate: [permissionGuard('view_dashboard')],
         data: { breadcrumb: 'Dashboard' },
-        loadComponent: () =>
-          import('./features/dashboard/dashboard.component')
-            .then(m => m.DashboardComponent)
+        loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent)
       },
       {
         path: 'companies',
-        canActivate: [permissionGuard('view_company')],
         data: { breadcrumb: 'Companies' },
-        loadComponent: () =>
-          import('./features/companies/companies.component')
-            .then(m => m.CompaniesComponent)
+        children: [
+          {
+            path: '',
+            canActivate: [permissionGuard('view_company')],
+            loadComponent: () => import('./features/companies/companies.component').then(m => m.CompaniesComponent)
+          },
+          {
+            path: 'create',
+            canActivate: [permissionGuard('add_company')],
+            data: { breadcrumb: 'Onboard Company' },
+            loadComponent: () => import('./features/companies/company-form/company-form.component').then(m => m.CompanyFormComponent)
+          },
+          {
+            path: ':id/edit',
+            canActivate: [permissionGuard('change_company')],
+            data: { breadcrumb: 'Edit Company' },
+            loadComponent: () => import('./features/companies/company-form/company-form.component').then(m => m.CompanyFormComponent)
+          }
+        ]
       },
       {
         path: 'roles',
-        canActivate: [permissionGuard('view_role')],
         data: { breadcrumb: 'Roles & Permissions' },
-        loadComponent: () =>
-          import('./features/roles/roles.component')
-            .then(m => m.RolesComponent)
+        children: [
+          {
+            path: '',
+            canActivate: [permissionGuard('view_role')],
+            loadComponent: () => import('./features/roles/roles.component').then(m => m.RolesComponent)
+          },
+          {
+            path: 'create',
+            canActivate: [permissionGuard('add_role')],
+            data: { breadcrumb: 'Create Role', mode: 'create' },
+            loadComponent: () => import('./features/roles/role-form/role-form.component').then(m => m.RoleFormComponent)
+          },
+          {
+            path: ':id/edit',
+            canActivate: [permissionGuard('change_role')],
+            data: { breadcrumb: 'Edit Role', mode: 'edit' },
+            loadComponent: () => import('./features/roles/role-form/role-form.component').then(m => m.RoleFormComponent)
+          },
+          {
+            path: ':id',
+            canActivate: [permissionGuard('view_role')],
+            data: { breadcrumb: 'Role Details', mode: 'view' },
+            loadComponent: () => import('./features/roles/role-form/role-form.component').then(m => m.RoleFormComponent)
+          }
+        ]
+      },
+      {
+        path: 'users',
+        data: { breadcrumb: 'Users' },
+        children: [
+          {
+            path: '',
+            canActivate: [permissionGuard('view_user')],
+            loadComponent: () => import('./features/users/users.component').then(m => m.UsersComponent)
+          },
+          {
+            path: 'create',
+            canActivate: [permissionGuard('add_user')],
+            data: { breadcrumb: 'Add User', mode: 'create' },
+            loadComponent: () => import('./features/users/user-form/user-form.component').then(m => m.UserFormComponent)
+          },
+          {
+            path: ':id/edit',
+            canActivate: [permissionGuard('change_user')],
+            data: { breadcrumb: 'Edit User', mode: 'edit' },
+            loadComponent: () => import('./features/users/user-form/user-form.component').then(m => m.UserFormComponent)
+          },
+          {
+            path: ':id',
+            canActivate: [permissionGuard('view_user')],
+            data: { breadcrumb: 'User Details', mode: 'view' },
+            loadComponent: () => import('./features/users/user-form/user-form.component').then(m => m.UserFormComponent)
+          }
+        ]
       },
       {
         path: 'logs',
         canActivate: [permissionGuard('view_log')],
         data: { breadcrumb: 'Audit Logs' },
-        loadComponent: () =>
-          import('./features/audit-logs/audit-logs.component')
-            .then(m => m.AuditLogsComponent)
+        loadComponent: () => import('./features/audit-logs/audit-logs.component').then(m => m.AuditLogsComponent)
       },
       {
         path: 'riders',
         canActivate: [permissionGuard('view_rider')],
         data: { breadcrumb: 'Riders' },
-        loadComponent: () =>
-          import('./features/riders/riders.component')
-            .then(m => m.RidersComponent)
+        loadComponent: () => import('./features/riders/riders.component').then(m => m.RidersComponent)
       },
       {
         path: 'access-denied',
-        loadComponent: () =>
-          import('./features/access-denied/access-denied.component')
-            .then(m => m.AccessDeniedComponent)
+        loadComponent: () => import('./features/access-denied/access-denied.component').then(m => m.AccessDeniedComponent)
       }
     ]
   },

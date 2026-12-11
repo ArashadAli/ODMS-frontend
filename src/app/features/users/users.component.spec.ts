@@ -1,18 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { RouterTestingModule } from '@angular/router/testing';
 import { ToastrModule } from 'ngx-toastr';
-import { RoleDrawerComponent } from './role-drawer.component';
+import { UsersComponent } from './users.component';
 
-describe('RoleDrawerComponent', () => {
-  let component: RoleDrawerComponent;
-  let fixture: ComponentFixture<RoleDrawerComponent>;
+describe('UsersComponent', () => {
+  let component: UsersComponent;
+  let fixture: ComponentFixture<UsersComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RoleDrawerComponent, HttpClientTestingModule, ToastrModule.forRoot()]
+      imports: [UsersComponent, HttpClientTestingModule, RouterTestingModule, ToastrModule.forRoot()]
     }).compileComponents();
 
-    fixture = TestBed.createComponent(RoleDrawerComponent);
+    fixture = TestBed.createComponent(UsersComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

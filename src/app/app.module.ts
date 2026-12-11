@@ -75,7 +75,8 @@ import {
   Store,
   Users,
   Maximize2,
-  Minimize2
+  Minimize2,
+  UserPlus
 } from 'lucide-angular';
 
 @NgModule({
@@ -161,7 +162,8 @@ import {
       Store,
       Users,
       Maximize2,
-      Minimize2
+      Minimize2,
+      UserPlus
     })
   ],
   providers: [

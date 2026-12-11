@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, finalize, takeUntil } from 'rxjs/operators';
 import { LucideAngularModule } from 'lucide-angular';
@@ -11,7 +12,6 @@ import { CustomToastService } from 'src/app/core/services/toast.service';
 import { BreadcrumbComponent } from 'src/app/shared/components/breadcrumb/breadcrumb.component';
 import { PaginationComponent } from 'src/app/shared/components/pagination/pagination.component';
 import { ConfirmationDialogComponent } from 'src/app/shared/components/confirmation-dialog/confirmation-dialog.component';
-import { CompanyDrawerComponent } from './company-drawer/company-drawer.component';
 import { AppDatePipe } from 'src/app/shared/pipes/app-date.pipe';
 import { SortHeaderComponent } from 'src/app/shared/components/sort-header/sort-header.component';
 import { SortState, toggleSort, toOrderByParam } from 'src/app/shared/utils/sort.utils';
@@ -22,11 +22,11 @@ import { SortState, toggleSort, toOrderByParam } from 'src/app/shared/utils/sort
   imports: [
     CommonModule,
     FormsModule,
+    RouterModule,
     LucideAngularModule,
     BreadcrumbComponent,
     PaginationComponent,
     ConfirmationDialogComponent,
-    CompanyDrawerComponent,
     AppDatePipe,
     SortHeaderComponent
   ],
@@ -46,10 +46,6 @@ export class CompaniesComponent implements OnInit, OnDestroy {
   statusFilter: 'ALL' | 'ACTIVE' | 'INACTIVE' = 'ALL';
   searchQuery = '';
   sort: SortState = { field: 'created_on', direction: 'desc' };
-
-  drawerOpen = false;
-  drawerMode: 'create' | 'edit' = 'create';
-  selectedCompany: Company | null = null;
 
   viewModalOpen = false;
   viewingCompany: Company | null = null;
@@ -121,27 +117,6 @@ export class CompaniesComponent implements OnInit, OnDestroy {
   onPageSizeChange(size: number): void {
     this.pageSize = size;
     this.currentPage = 1;
-    this.loadCompanies();
-  }
-
-  openCreateDrawer(): void {
-    this.drawerMode = 'create';
-    this.selectedCompany = null;
-    this.drawerOpen = true;
-  }
-
-  openEditDrawer(company: Company): void {
-    this.drawerMode = 'edit';
-    this.selectedCompany = company;
-    this.drawerOpen = true;
-  }
-
-  closeDrawer(): void {
-    this.drawerOpen = false;
-    this.selectedCompany = null;
-  }
-
-  onSaved(): void {
     this.loadCompanies();
   }
 

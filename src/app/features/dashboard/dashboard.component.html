@@ -145,12 +145,6 @@
         </p>
       </div>
     </div>
-    <app-company-drawer
-      *ngIf="onboardDrawerOpen"
-      mode="create"
-      (close)="onboardDrawerOpen = false"
-      (saved)="loadDashboard()">
-    </app-company-drawer>
   </ng-container>
   <ng-template #companyDashboard>
     <div class="mb-6">

@@ -5,7 +5,7 @@
   <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
     <div>
       <h1 class="font-heading text-2xl font-bold text-jblue sm:text-[28px]">Roles &amp; Permissions</h1>
-      <p class="mt-1 text-sm text-slate-500">Create custom roles !</p>
+      <p class="mt-1 text-sm text-slate-500">Create custom roles and decide exactly what each role can access</p>
     </div>
     <div class="flex items-center gap-3">
       <button type="button" (click)="loadRoles()"
@@ -13,11 +13,11 @@
         <i-lucide name="refresh-cw" [size]="16"></i-lucide>
         <span>Refresh</span>
       </button>
-      <button *ngIf="authService.hasPermission('add_role')" type="button" (click)="openCreateDrawer()"
+      <a *ngIf="authService.hasPermission('add_role')" routerLink="/roles/create"
         class="inline-flex items-center gap-2 rounded-xl bg-jred px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-jred/30 transition hover:bg-[#c2193e]">
         <i-lucide name="shield-plus" [size]="17"></i-lucide>
         <span>Create Role</span>
-      </button>
+      </a>
     </div>
   </div>
   <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -49,6 +49,7 @@
       </button>
     </div>
   </div>
+
   <!-- Roles Table -->
   <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
     <div class="overflow-x-auto">
@@ -76,7 +77,8 @@
               <td class="px-5 py-4">
                 <div class="flex items-center gap-3">
                   <div
-                    [ngClass]="r.is_system ? 'bg-jblue text-white' : 'bg-jred/10 text-jred'" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
+                    [ngClass]="r.is_system ? 'bg-jblue text-white' : 'bg-jred/10 text-jred'"
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
                     <i-lucide [name]="r.is_system ? 'shield-check' : 'shield'" [size]="18"></i-lucide>
                   </div>
                   <div class="min-w-0">
@@ -105,9 +107,9 @@
                   <span *ngFor="let p of (r.permissions || []).slice(0, 3)" class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
                     {{ p.name }}
                   </span>
-                  <button *ngIf="(r.permissions || []).length > 3" type="button" (click)="openViewDrawer(r)" class="rounded-md bg-jblue/10 px-2 py-0.5 text-xs font-semibold text-jblue transition hover:bg-jblue/20">
+                  <a *ngIf="(r.permissions || []).length > 3" [routerLink]="['/roles', r.id]" class="rounded-md bg-jblue/10 px-2 py-0.5 text-xs font-semibold text-jblue transition hover:bg-jblue/20">
                     +{{ r.permissions.length - 3 }} more
-                  </button>
+                  </a>
                   <span *ngIf="!r.permissions || r.permissions.length === 0" class="text-xs italic text-slate-400">
                     None
                   </span>
@@ -121,14 +123,12 @@
               </td>
               <td class="px-5 py-4">
                 <div class="flex items-center gap-1">
-                  <button type="button" title="View permissions" (click)="openViewDrawer(r)" class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-jblue">
+                  <a [routerLink]="['/roles', r.id]" title="View permissions" class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-jblue">
                     <i-lucide name="eye" [size]="16"></i-lucide>
-                  </button>
-                  <button *ngIf="authService.hasPermission('change_role') && !r.is_system"
-                    type="button" title="Edit role" (click)="openEditDrawer(r)"
-                    class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-jblue">
+                  </a>
+                  <a *ngIf="authService.hasPermission('change_role') && !r.is_system" [routerLink]="['/roles', r.id, 'edit']" title="Edit role" class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-jblue">
                     <i-lucide name="square-pen" [size]="16"></i-lucide>
-                  </button>
+                  </a>
                   <button *ngIf="isCompanyAdmin && !r.is_system"
                     type="button" title="Delete role" (click)="openDeleteDialog(r)"
                     class="rounded-lg p-2 text-slate-500 transition hover:bg-rose-50 hover:text-jred">
@@ -161,16 +161,6 @@
     </div>
   </div>
 </div>
-
-<!-- Role Drawer (Create / Edit / View) -->
-<app-role-drawer
-  *ngIf="drawerOpen"
-  [mode]="drawerMode"
-  [role]="selectedRole"
-  [availablePermissions]="availablePermissions"
-  (close)="closeDrawer()"
-  (saved)="onSaved()">
-</app-role-drawer>
 
 <!-- Delete Confirmation Modal -->
 <app-confirmation-dialog
