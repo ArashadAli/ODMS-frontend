@@ -110,6 +110,35 @@ const routes: Routes = [
         ]
       },
       {
+        path: 'stores',
+        data: { breadcrumb: 'Stores' },
+        children: [
+          {
+            path: '',
+            canActivate: [permissionGuard('view_store')],
+            loadComponent: () => import('./features/stores/stores.component').then(m => m.StoresComponent)
+          },
+          {
+            path: 'create',
+            canActivate: [permissionGuard('add_store')],
+            data: { breadcrumb: 'Add Store', mode: 'create' },
+            loadComponent: () => import('./features/stores/store-form/store-form.component').then(m => m.StoreFormComponent)
+          },
+          {
+            path: ':id/edit',
+            canActivate: [permissionGuard('change_store')],
+            data: { breadcrumb: 'Edit Store', mode: 'edit' },
+            loadComponent: () => import('./features/stores/store-form/store-form.component').then(m => m.StoreFormComponent)
+          },
+          {
+            path: ':id',
+            canActivate: [permissionGuard('view_store')],
+            data: { breadcrumb: 'Store Details', mode: 'view' },
+            loadComponent: () => import('./features/stores/store-form/store-form.component').then(m => m.StoreFormComponent)
+          }
+        ]
+      },
+      {
         path: 'logs',
         canActivate: [permissionGuard('view_log')],
         data: { breadcrumb: 'Audit Logs' },

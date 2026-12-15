@@ -9,6 +9,9 @@ import { PermissionItem, RoleItem } from 'src/app/core/models/role.model';
 import { RolesService } from 'src/app/core/services/roles.service';
 import { CustomToastService } from 'src/app/core/services/toast.service';
 import { BreadcrumbComponent } from 'src/app/shared/components/breadcrumb/breadcrumb.component';
+import { RoleNamePipe } from 'src/app/shared/pipes/role-name.pipe';
+import { formatApiError } from 'src/app/shared/utils/error.utils';
+import { formatLabel } from 'src/app/shared/utils/format.utils';
 
 export type CrudColumnKey = 'create' | 'read' | 'update' | 'deactivate';
 export interface CrudColumnDef {
@@ -23,13 +26,13 @@ export interface ModulePermissionRow {
   read?: PermissionItem;
   update?: PermissionItem;
   deactivate?: PermissionItem;
-  bundled: PermissionItem[]; // assign / map permissions auto-bundled with create or update
+  bundled: PermissionItem[];
 }
 
 @Component({
   selector: 'app-role-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, LucideAngularModule, BreadcrumbComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, LucideAngularModule, BreadcrumbComponent, RoleNamePipe],
   templateUrl: './role-form.component.html',
   styleUrls: ['./role-form.component.css']
 })
@@ -133,7 +136,7 @@ export class RoleFormComponent implements OnInit, OnDestroy {
       if (!map.has(mod)) {
         map.set(mod, {
           module: mod,
-          label: this.formatLabel(mod),
+          label: formatLabel(mod),
           bundled: []
         });
       }
@@ -163,10 +166,6 @@ export class RoleFormComponent implements OnInit, OnDestroy {
       const ib = order.indexOf(b.module);
       return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
     });
-  }
-
-  formatLabel(text: string): string {
-    return (text || '').split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
   }
 
   isInvalid(controlName: string): boolean {
@@ -224,6 +223,12 @@ export class RoleFormComponent implements OnInit, OnDestroy {
   isRowAllSelected(row: ModulePermissionRow): boolean {
     const perms = this.getRowPermissions(row);
     return perms.length > 0 && perms.every(p => this.selectedIds.has(p.id));
+  }
+
+  isRowPartiallySelected(row: ModulePermissionRow): boolean {
+    const perms = this.getRowPermissions(row);
+    const count = perms.filter(p => this.selectedIds.has(p.id)).length;
+    return count > 0 && count < perms.length;
   }
 
   toggleRow(row: ModulePermissionRow): void {
@@ -303,15 +308,9 @@ export class RoleFormComponent implements OnInit, OnDestroy {
           this.router.navigate(['/roles']);
         },
         error: err => {
-          this.errorMessage = this.formatError(err);
+          this.errorMessage = formatApiError(err);
         }
       });
-  }
-
-  private formatError(err: any): string {
-    const msg = err?.error?.message;
-    if (!msg) return 'Request failed. Please check your inputs.';
-    return typeof msg === 'string' ? msg : JSON.stringify(msg);
   }
 
   ngOnDestroy(): void {

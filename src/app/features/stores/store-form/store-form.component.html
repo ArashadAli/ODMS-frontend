@@ -1,0 +1,163 @@
+<div class="mx-auto max-w-[1400px]">
+  <div class="mb-3">
+    <app-breadcrumb></app-breadcrumb>
+  </div>
+  <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <h1 class="font-heading text-2xl font-bold text-jblue sm:text-[28px]">
+          {{ isReadOnly ? (store?.name || 'Store Details') : (mode === 'edit' ? 'Edit Store' : 'Add Store') }}
+        </h1>
+        <span *ngIf="store?.code" class="rounded-md bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-semibold text-slate-700">
+          {{ store!.code }}
+        </span>
+        <span *ngIf="store" [ngClass]="store.is_active ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20' : 'bg-slate-100 text-slate-600 ring-slate-500/20'" class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset">
+          {{ store.is_active ? 'Active' : 'Inactive' }}
+        </span>
+      </div>
+      <p class="mt-1 text-sm text-slate-500">
+        {{ isReadOnly ? 'Store profile and assigned store managers' : (mode === 'edit' ? 'Update outlet details and manage assigned users' : 'Register a new outlet for your company') }}
+      </p>
+    </div>
+    <div class="flex items-center gap-2.5 self-start sm:self-auto">
+      <a routerLink="/stores"
+        class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-jblue transition hover:bg-slate-50">
+        <i-lucide name="arrow-left" [size]="16"></i-lucide>
+        <span>Back to Stores</span>
+      </a>
+    </div>
+  </div>
+  <div *ngIf="loadingData" class="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white py-20 text-slate-400 shadow-sm">
+    <i-lucide name="loader-circle" [size]="28" class="animate-spin text-jblue"></i-lucide>
+    <span class="mt-2 text-sm">Loading store details...</span>
+  </div>
+  <div *ngIf="!loadingData" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <div class="mx-auto max-w-2xl overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="space-y-6 p-6">
+          <div *ngIf="errorMessage" class="flex items-start gap-2 rounded-xl border border-jred/20 bg-rose-50 px-4 py-3 text-sm text-jred">
+            <i-lucide name="circle-alert" [size]="16" class="mt-0.5 shrink-0"></i-lucide>
+            <span>{{ errorMessage }}</span>
+          </div>
+          <div>
+            <div class="mb-4 flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+              <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                <i-lucide name="store" [size]="15"></i-lucide>
+                <span>Store Details</span>
+              </div>
+              <span *ngIf="store?.created_on" class="text-xs text-slate-400">
+                Added {{ store!.created_on | appDate }}
+              </span>
+            </div>
+            <div class="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label class="mb-1.5 block text-sm font-medium text-jblue">
+                  Store Name <span *ngIf="!isReadOnly" class="text-jred">*</span>
+                </label>
+                <input type="text" formControlName="name" placeholder="e.g. Andheri West Hub"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition focus:border-jblue focus:ring-4 focus:ring-jblue/10 disabled:bg-slate-50 disabled:text-slate-600" />
+                <p *ngIf="isInvalid('name')" class="mt-1 text-xs text-jred">Store name is required (2–60 characters).</p>
+              </div>
+              <div>
+                <label class="mb-1.5 block text-sm font-medium text-jblue">
+                  Category <span *ngIf="!isReadOnly" class="text-jred">*</span>
+                </label>
+                <input type="text" formControlName="category" list="store-categories" placeholder="e.g. Grocery, Restaurant" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition focus:border-jblue focus:ring-4 focus:ring-jblue/10 disabled:bg-slate-50 disabled:text-slate-600" />
+                <datalist id="store-categories">
+                  <option *ngFor="let cat of categorySuggestions" [value]="cat"></option>
+                </datalist>
+                <p *ngIf="isInvalid('category')" class="mt-1 text-xs text-jred">Category is required (2–60 characters).</p>
+              </div>
+              <div>
+                <label class="mb-1.5 block text-sm font-medium text-jblue">
+                  Contact Number <span *ngIf="!isReadOnly" class="text-jred">*</span>
+                </label>
+                <input type="tel" maxlength="10" formControlName="contact_number" placeholder="10-digit contact number"
+                  (input)="onContactInput($event)"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition focus:border-jblue focus:ring-4 focus:ring-jblue/10 disabled:bg-slate-50 disabled:text-slate-600" />
+                <p *ngIf="isInvalid('contact_number')" class="mt-1 text-xs text-jred">Enter a valid 10-digit contact number.</p>
+              </div>
+              <div>
+                <label class="mb-1.5 block text-sm font-medium text-jblue">
+                  Email <span class="text-xs font-normal text-slate-400">(optional)</span>
+                </label>
+                <input type="email" formControlName="email" placeholder="store@company.com"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition focus:border-jblue focus:ring-4 focus:ring-jblue/10 disabled:bg-slate-50 disabled:text-slate-600" />
+                <p *ngIf="isInvalid('email')" class="mt-1 text-xs text-jred">Enter a valid email address.</p>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="mb-1.5 block text-sm font-medium text-jblue">
+                  Full Address <span *ngIf="!isReadOnly" class="text-jred">*</span>
+                </label>
+                <textarea rows="3" formControlName="full_address" placeholder="Shop/Building, Street, Area, City, Pincode" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition focus:border-jblue focus:ring-4 focus:ring-jblue/10 disabled:bg-slate-50 disabled:text-slate-600"></textarea>
+                <p *ngIf="isInvalid('full_address')" class="mt-1 text-xs text-jred">Full address is required.</p>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="mb-4 flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+              <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                <i-lucide name="users" [size]="15"></i-lucide>
+                <span>Store Users</span>
+              </div>
+              <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
+                {{ assignedUsers.length }} assigned
+              </span>
+            </div>
+            <div *ngIf="canAssignUsers" class="mb-4 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+              <select [(ngModel)]="selectedUserId" [ngModelOptions]="{ standalone: true }"
+                [disabled]="updatingTeam || availableUsersToAssign.length === 0"
+                class="w-full flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition focus:border-jblue focus:ring-4 focus:ring-jblue/10 disabled:bg-slate-50 disabled:text-slate-400">
+                <option value="">
+                  {{ availableUsersToAssign.length ? 'Select a user to assign...' : 'All active company users are assigned' }}
+                </option>
+                <option *ngFor="let u of availableUsersToAssign" [value]="u.id">
+                  {{ u.name }} ({{ u.email }})
+                </option>
+              </select>
+              <button type="button" (click)="assignSelectedUser()" [disabled]="!selectedUserId || updatingTeam"
+                class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-jblue px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0f2942] disabled:cursor-not-allowed disabled:opacity-50">
+                <i-lucide *ngIf="updatingTeam" name="loader-circle" [size]="15" class="animate-spin"></i-lucide>
+                <i-lucide *ngIf="!updatingTeam" name="user-plus" [size]="15"></i-lucide>
+                <span>Add</span>
+              </button>
+            </div>
+            <div *ngIf="assignedUsers.length > 0" class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-slate-50/50">
+              <div *ngFor="let u of assignedUsers" class="flex items-center justify-between gap-3 px-4 py-3">
+                <div class="flex min-w-0 items-center gap-3">
+                  <div [ngClass]="u.active ? 'bg-jred text-white' : 'bg-slate-300 text-white'" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-heading text-xs font-bold">
+                    {{ u.name | initials:u.email }}
+                  </div>
+                  <div class="min-w-0">
+                    <p class="truncate text-sm font-semibold text-jblue">{{ u.name }}</p>
+                    <p class="truncate text-xs text-slate-500">{{ u.email }}</p>
+                  </div>
+                </div>
+                <button *ngIf="canAssignUsers" type="button" (click)="removeAssignedUser(u)" [disabled]="removingUserId === u.id" title="Remove user from store" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-jred disabled:opacity-50">
+                  <i-lucide *ngIf="removingUserId === u.id" name="loader-circle" [size]="15" class="animate-spin"></i-lucide>
+                  <i-lucide *ngIf="removingUserId !== u.id" name="x" [size]="15"></i-lucide>
+                </button>
+              </div>
+            </div>
+            <div *ngIf="assignedUsers.length === 0"
+              class="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-6 text-center text-sm text-slate-400">
+              No users assigned to this store yet.
+            </div>
+          </div>
+        </div>
+        <div *ngIf="!isReadOnly" class="flex justify-end gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4">
+          <button *ngIf="mode === 'create'" type="button" (click)="resetForm()" [disabled]="saving"
+            class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-jblue transition hover:bg-slate-50">
+            Reset
+          </button>
+          <button type="submit" [disabled]="saving"
+            class="inline-flex items-center gap-2 rounded-xl bg-jred px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-jred/30 transition hover:bg-[#c2193e] disabled:opacity-60">
+            <i-lucide *ngIf="saving" name="loader-circle" [size]="16" class="animate-spin"></i-lucide>
+            <i-lucide *ngIf="!saving" [name]="mode === 'create' ? 'check' : 'save'" [size]="16"></i-lucide>
+            <span>{{ saving ? 'Saving...' : (mode === 'create' ? 'Create' : 'Save Changes') }}</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

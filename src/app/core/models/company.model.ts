@@ -15,13 +15,17 @@ export interface CompanyListResponse {
   total: number;
 }
 
+export interface OnboardCompanyAdminPayload {
+  name: string;
+  email: string;
+  mobile_number: string;
+  password: string;
+}
+
 export interface OnboardCompanyPayload {
   name: string;
   address: string;
-  admin_name: string;
-  admin_email: string;
-  admin_mobile: string;
-  admin_password: string;
+  users: OnboardCompanyAdminPayload[];
 }
 
 export interface OnboardCompanyResponse {

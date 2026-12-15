@@ -84,7 +84,7 @@
                   <div class="min-w-0">
                     <div class="flex items-center gap-2">
                       <span class="font-semibold text-jblue">
-                        {{ r.is_system ? formatRoleName(r.name) : r.name }}
+                        {{ r | roleName }}
                       </span>
                       <span *ngIf="r.is_system" class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-inset ring-slate-500/20">
                         <i-lucide name="lock" [size]="10"></i-lucide>

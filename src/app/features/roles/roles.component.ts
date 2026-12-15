@@ -12,6 +12,8 @@ import { CustomToastService } from 'src/app/core/services/toast.service';
 import { BreadcrumbComponent } from 'src/app/shared/components/breadcrumb/breadcrumb.component';
 import { PaginationComponent } from 'src/app/shared/components/pagination/pagination.component';
 import { ConfirmationDialogComponent } from 'src/app/shared/components/confirmation-dialog/confirmation-dialog.component';
+import { RoleNamePipe } from 'src/app/shared/pipes/role-name.pipe';
+import { getScopeBadgeClass } from 'src/app/shared/utils/format.utils';
 
 @Component({
   selector: 'app-roles',
@@ -23,7 +25,8 @@ import { ConfirmationDialogComponent } from 'src/app/shared/components/confirmat
     LucideAngularModule,
     BreadcrumbComponent,
     PaginationComponent,
-    ConfirmationDialogComponent
+    ConfirmationDialogComponent,
+    RoleNamePipe
   ],
   templateUrl: './roles.component.html',
   styleUrls: ['./roles.component.css']
@@ -148,23 +151,7 @@ export class RolesComponent implements OnInit, OnDestroy {
     }
   }
 
-  formatRoleName(name: string): string {
-    return (name || '')
-      .split('_')
-      .map(w => w.charAt(0).toUpperCase() + w.slice(1))
-      .join(' ');
-  }
-
-  getScopeBadgeClass(scope: string): string {
-    switch (scope) {
-      case 'GLOBAL':
-        return 'bg-purple-50 text-purple-700 ring-purple-600/20';
-      case 'STORE':
-        return 'bg-amber-50 text-amber-700 ring-amber-600/20';
-      default:
-        return 'bg-blue-50 text-blue-700 ring-blue-600/20';
-    }
-  }
+  readonly getScopeBadgeClass = getScopeBadgeClass;
 
   ngOnDestroy(): void {
     this.destroy$.next();

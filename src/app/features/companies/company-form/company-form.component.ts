@@ -9,6 +9,7 @@ import { Company } from 'src/app/core/models/company.model';
 import { CompaniesService } from 'src/app/core/services/companies.service';
 import { CustomToastService } from 'src/app/core/services/toast.service';
 import { BreadcrumbComponent } from 'src/app/shared/components/breadcrumb/breadcrumb.component';
+import { formatApiError } from 'src/app/shared/utils/error.utils';
 import { limitMobileNumber } from 'src/app/shared/utils/validation.utils';
 
 @Component({
@@ -127,7 +128,7 @@ export class CompanyFormComponent implements OnInit, OnDestroy {
             this.router.navigate(['/companies']);
           },
           error: err => {
-            this.errorMessage = this.formatError(err);
+            this.errorMessage = formatApiError(err);
           }
         });
     } else {
@@ -135,10 +136,14 @@ export class CompanyFormComponent implements OnInit, OnDestroy {
         .createCompany({
           name: raw.name.trim(),
           address: raw.address.trim(),
-          admin_name: raw.admin_name.trim(),
-          admin_email: raw.admin_email.trim().toLowerCase(),
-          admin_mobile: raw.admin_mobile.trim(),
-          admin_password: raw.admin_password
+          users: [
+            {
+              name: raw.admin_name.trim(),
+              email: raw.admin_email.trim().toLowerCase(),
+              mobile_number: raw.admin_mobile.trim(),
+              password: raw.admin_password
+            }
+          ]
         })
         .pipe(takeUntil(this.destroy$), finalize(() => (this.saving = false)))
         .subscribe({
@@ -148,16 +153,10 @@ export class CompanyFormComponent implements OnInit, OnDestroy {
             this.router.navigate(['/companies']);
           },
           error: err => {
-            this.errorMessage = this.formatError(err);
+            this.errorMessage = formatApiError(err);
           }
         });
     }
-  }
-
-  private formatError(err: any): string {
-    const msg = err?.error?.message;
-    if (!msg) return 'Request failed. Please check your inputs.';
-    return typeof msg === 'string' ? msg : JSON.stringify(msg);
   }
 
   ngOnDestroy(): void {

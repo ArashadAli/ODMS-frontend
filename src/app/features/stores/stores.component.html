@@ -1,0 +1,185 @@
+<div class="mx-auto max-w-[1400px]">
+  <div class="mb-3">
+    <app-breadcrumb></app-breadcrumb>
+  </div>
+  <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="font-heading text-2xl font-bold text-jblue sm:text-[28px]">Stores</h1>
+      <p class="mt-1 text-sm text-slate-500">Manage outlets, store details, and assigned store managers</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <button type="button" (click)="loadStores()"
+        class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-jblue transition hover:bg-slate-50">
+        <i-lucide name="refresh-cw" [size]="16"></i-lucide>
+        <span>Refresh</span>
+      </button>
+      <a *ngIf="canCreateStore" routerLink="/stores/create"
+        class="inline-flex items-center gap-2 rounded-xl bg-jred px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-jred/30 transition hover:bg-[#c2193e]">
+        <i-lucide name="circle-plus" [size]="17"></i-lucide>
+        <span>Add Store</span>
+      </a>
+    </div>
+  </div>
+  <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div class="inline-flex flex-wrap rounded-xl bg-white p-1 ring-1 ring-slate-200">
+      <button type="button" (click)="setStatusFilter('ALL')"
+        [ngClass]="statusFilter === 'ALL' ? 'bg-jblue text-white shadow' : 'text-slate-500 hover:text-jblue'"
+        class="rounded-lg px-3.5 py-1.5 text-sm font-medium transition">
+        All
+      </button>
+      <button type="button" (click)="setStatusFilter('ACTIVE')"
+        [ngClass]="statusFilter === 'ACTIVE' ? 'bg-jblue text-white shadow' : 'text-slate-500 hover:text-jblue'"
+        class="rounded-lg px-3.5 py-1.5 text-sm font-medium transition">
+        Active
+      </button>
+      <button type="button" (click)="setStatusFilter('INACTIVE')"
+        [ngClass]="statusFilter === 'INACTIVE' ? 'bg-jblue text-white shadow' : 'text-slate-500 hover:text-jblue'"
+        class="rounded-lg px-3.5 py-1.5 text-sm font-medium transition">
+        Inactive
+      </button>
+    </div>
+    <div class="flex w-full items-center gap-3 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 transition focus-within:border-jblue focus-within:ring-4 focus-within:ring-jblue/10 sm:w-80">
+      <i-lucide name="search" [size]="16" class="shrink-0 text-slate-400"></i-lucide>
+      <input type="text" [ngModel]="searchQuery" (ngModelChange)="onSearchChange($event)" placeholder="Search store name..."
+        class="w-full border-0 bg-transparent p-0 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:ring-0" />
+      <button *ngIf="searchQuery" type="button" (click)="onSearchChange('')" title="Clear search"
+        class="shrink-0 rounded-md p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600">
+        <i-lucide name="x" [size]="14"></i-lucide>
+      </button>
+    </div>
+  </div>
+  <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[900px] text-sm">
+        <thead class="bg-jblue text-white">
+          <tr>
+            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">
+              <app-sort-header label="Store" field="name" [sort]="sort" (sortChange)="onSort($event)"></app-sort-header>
+            </th>
+            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">
+              <app-sort-header label="Code" field="code" [sort]="sort" (sortChange)="onSort($event)"></app-sort-header>
+            </th>
+            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">
+              <app-sort-header label="Category" field="category" [sort]="sort" (sortChange)="onSort($event)"></app-sort-header>
+            </th>
+            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">Contact</th>
+            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">Assigned Users</th>
+            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">
+              <app-sort-header label="CREATED_ON" field="created_on" [sort]="sort" (sortChange)="onSort($event)"></app-sort-header>
+            </th>
+            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">
+              <app-sort-header label="Status" field="is_active" [sort]="sort" (sortChange)="onSort($event)"></app-sort-header>
+            </th>
+            <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr *ngIf="loading">
+            <td colspan="8" class="px-5 py-14 text-center text-slate-400">
+              <div class="flex flex-col items-center gap-2">
+                <i-lucide name="loader-circle" [size]="28" class="animate-spin text-jblue"></i-lucide>
+                <span>Loading stores...</span>
+              </div>
+            </td>
+          </tr>
+          <ng-container *ngIf="!loading">
+            <tr *ngFor="let s of stores" class="transition hover:bg-slate-50">
+              <td class="px-5 py-4">
+                <div class="flex items-center gap-3">
+                  <div [ngClass]="s.is_active ? 'bg-jblue/10 text-jblue' : 'bg-slate-100 text-slate-400'"
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
+                    <i-lucide name="store" [size]="18"></i-lucide>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="font-semibold text-jblue">{{ s.name }}</p>
+                    <p class="max-w-[220px] truncate text-xs text-slate-400" [title]="s.full_address">{{ s.full_address }}</p>
+                  </div>
+                </div>
+              </td>
+              <td class="whitespace-nowrap px-5 py-4">
+                <span class="rounded-md bg-slate-100 px-2 py-1 font-mono text-xs font-semibold text-slate-700">{{ s.code }}</span>
+              </td>
+              <td class="whitespace-nowrap px-5 py-4">
+                <span class="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-600/20">
+                  {{ s.category }}
+                </span>
+              </td>
+              <td class="px-5 py-4">
+                <p class="text-slate-700">{{ s.contact_number }}</p>
+                <p *ngIf="s.email" class="max-w-[180px] truncate text-xs text-slate-400">{{ s.email }}</p>
+              </td>
+              <td class="whitespace-nowrap px-5 py-4">
+                <a [routerLink]="['/stores', s.id]"
+                  class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-jblue">
+                  <i-lucide name="users" [size]="15" class="text-slate-400"></i-lucide>
+                  <span>{{ (s.users || []).length }} user{{ (s.users || []).length === 1 ? '' : 's' }}</span>
+                </a>
+              </td>
+              <td class="whitespace-nowrap px-5 py-4 text-slate-500">{{ s.created_on | appDate }}</td>
+              <td class="px-5 py-4">
+                <span [ngClass]="s.is_active ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20': 'bg-slate-100 text-slate-600 ring-slate-500/20'"
+                  class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset">
+                  {{ s.is_active ? 'Active' : 'Inactive' }}
+                </span>
+              </td>
+              <td class="px-5 py-4">
+                <div class="flex items-center gap-1">
+                  <a [routerLink]="['/stores', s.id]" title="View details &amp; team"
+                    class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-jblue">
+                    <i-lucide name="eye" [size]="16"></i-lucide>
+                  </a>
+                  <a *ngIf="authService.hasPermission('change_store')" [routerLink]="['/stores', s.id, 'edit']" title="Edit store"
+                    class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-jblue">
+                    <i-lucide name="square-pen" [size]="16"></i-lucide>
+                  </a>
+                  <button *ngIf="authService.hasPermission('change_store_status')"
+                    type="button"
+                    [title]="s.is_active ? 'Deactivate store' : 'Activate store'"
+                    (click)="openStatusToggle(s)"
+                    [ngClass]="s.is_active ? 'text-slate-500 hover:bg-rose-50 hover:text-jred': 'text-slate-500 hover:bg-emerald-50 hover:text-emerald-600'"
+                    class="rounded-lg p-2 transition">
+                    <i-lucide name="power" [size]="16"></i-lucide>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="stores.length === 0">
+              <td colspan="8" class="px-5 py-14 text-center">
+                <div class="flex flex-col items-center gap-2 text-slate-400">
+                  <i-lucide name="store" [size]="32"></i-lucide>
+                  <span>No stores found</span>
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+    <div *ngIf="totalStores > 0" class="border-t border-slate-100 px-5 py-3">
+      <app-pagination
+        [currentPage]="currentPage"
+        [totalPages]="totalPages"
+        [pageSize]="pageSize"
+        [loading]="loading"
+        (pageChange)="onPageChange($event)"
+        (pageSizeChange)="onPageSizeChange($event)">
+      </app-pagination>
+    </div>
+  </div>
+</div>
+
+<!-- Activate / Deactivate Confirmation Modal -->
+<app-confirmation-dialog
+  [visible]="statusDialogOpen"
+  [title]="storeToToggle?.is_active ? 'Deactivate Store?' : 'Activate Store?'"
+  [message]="storeToToggle?.is_active
+    ? 'Are you sure you want to deactivate this store?'
+    : 'Are you sure you want to activate this store?'"
+  [itemName]="storeToToggle?.name || ''"
+  [confirmText]="'Yes'"
+  [cancelText]="'No'"
+  [loading]="togglingStatus"
+  [loadingText]="'Updating...'"
+  (confirmed)="confirmStatusToggle()"
+  (cancelled)="cancelStatusToggle()">
+</app-confirmation-dialog>

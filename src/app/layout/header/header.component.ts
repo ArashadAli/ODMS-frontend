@@ -4,11 +4,12 @@ import { Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { AuthService } from 'src/app/core/services/auth.service';
 import { CustomToastService } from 'src/app/core/services/toast.service';
+import { InitialsPipe } from 'src/app/shared/pipes/initials.pipe';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule],
+  imports: [CommonModule, LucideAngularModule, InitialsPipe],
   templateUrl: './header.component.html'
 })
 export class HeaderComponent {
@@ -36,15 +37,6 @@ export class HeaderComponent {
     if (!target.closest('.relative')) {
       this.isDropdownOpen = false;
     }
-  }
-
-  getInitials(name?: string | null, email?: string | null): string {
-    const src = (name || email || 'U').trim();
-    const parts = src.split(/\s+/);
-    if (parts.length >= 2) {
-      return (parts[0][0] + parts[1][0]).toUpperCase();
-    }
-    return src.slice(0, 2).toUpperCase();
   }
 
   logoutUser(): void {

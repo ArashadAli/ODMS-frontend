@@ -8,10 +8,7 @@
         <h1 class="font-heading text-2xl font-bold text-jblue sm:text-[28px]">
           {{ isReadOnly ? (user?.name || 'User Details') : (mode === 'edit' ? 'Edit User' : 'Add Team Member') }}
         </h1>
-        <span *ngIf="isReadOnly && user"
-          [ngClass]="user.active
-            ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20'
-            : 'bg-slate-100 text-slate-600 ring-slate-500/20'"
+        <span *ngIf="isReadOnly && user" [ngClass]="user.active ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20' : 'bg-slate-100 text-slate-600 ring-slate-500/20'"
           class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset">
           {{ user.active ? 'Active' : 'Inactive' }}
         </span>
@@ -80,7 +77,7 @@
 
               <div *ngIf="mode === 'create'" class="sm:col-span-2">
                 <label class="mb-1.5 block text-sm font-medium text-jblue">
-                  Temporary Password <span class="text-jred">*</span>
+                  Password <span class="text-jred">*</span>
                 </label>
                 <div class="relative">
                   <input [type]="showPassword ? 'text' : 'password'" formControlName="password" placeholder="6 to 20 characters"
@@ -105,14 +102,14 @@
                   Role <span *ngIf="!isReadOnly" class="text-jred">*</span>
                 </label>
                 <ng-container *ngIf="isReadOnly; else roleSelect">
-                  <input type="text" [value]="formatUserRoleDisplay()" disabled
+                  <input type="text" [value]="user?.roles?.[0] | roleName:'withScope'" disabled
                     class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-600" />
                 </ng-container>
                 <ng-template #roleSelect>
                   <select formControlName="role_id"
                     class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition focus:border-jblue focus:ring-4 focus:ring-jblue/10">
                     <option value="" disabled>Select a role...</option>
-                    <option *ngFor="let r of assignableRoles" [value]="r.id">{{ formatRoleLabel(r) }}</option>
+                    <option *ngFor="let r of assignableRoles" [value]="r.id">{{ r | roleName:'withScope' }}</option>
                   </select>
                   <p *ngIf="isInvalid('role_id')" class="mt-1 text-xs text-jred">Please select a role.</p>
                 </ng-template>

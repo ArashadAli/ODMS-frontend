@@ -14,6 +14,9 @@ import { PaginationComponent } from 'src/app/shared/components/pagination/pagina
 import { ConfirmationDialogComponent } from 'src/app/shared/components/confirmation-dialog/confirmation-dialog.component';
 import { SortHeaderComponent } from 'src/app/shared/components/sort-header/sort-header.component';
 import { AppDatePipe } from 'src/app/shared/pipes/app-date.pipe';
+import { InitialsPipe } from 'src/app/shared/pipes/initials.pipe';
+import { RoleNamePipe } from 'src/app/shared/pipes/role-name.pipe';
+import { getScopeBadgeClass } from 'src/app/shared/utils/format.utils';
 import { SortState, toggleSort, toOrderByParam } from 'src/app/shared/utils/sort.utils';
 
 @Component({
@@ -28,7 +31,9 @@ import { SortState, toggleSort, toOrderByParam } from 'src/app/shared/utils/sort
     PaginationComponent,
     ConfirmationDialogComponent,
     SortHeaderComponent,
-    AppDatePipe
+    AppDatePipe,
+    InitialsPipe,
+    RoleNamePipe
   ],
   templateUrl: './users.component.html',
   styleUrls: ['./users.component.css']
@@ -120,34 +125,7 @@ export class UsersComponent implements OnInit, OnDestroy {
     return user.id === this.authService.currentUser?.id;
   }
 
-  getInitials(name?: string | null): string {
-    const src = (name || 'U').trim();
-    const parts = src.split(/\s+/);
-    if (parts.length >= 2) {
-      return (parts[0][0] + parts[1][0]).toUpperCase();
-    }
-    return src.slice(0, 2).toUpperCase();
-  }
-
-  formatRoleName(user: CompanyUser): string {
-    const role = user.roles?.[0];
-    if (!role) return 'Unassigned';
-    if (role.is_system) {
-      return role.name.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-    }
-    return role.name;
-  }
-
-  getScopeBadgeClass(scope?: string): string {
-    switch (scope) {
-      case 'GLOBAL':
-        return 'bg-purple-50 text-purple-700 ring-purple-600/20';
-      case 'STORE':
-        return 'bg-amber-50 text-amber-700 ring-amber-600/20';
-      default:
-        return 'bg-blue-50 text-blue-700 ring-blue-600/20';
-    }
-  }
+  readonly getScopeBadgeClass = getScopeBadgeClass;
 
   openStatusToggle(user: CompanyUser): void {
     if (this.isSelf(user)) return;
