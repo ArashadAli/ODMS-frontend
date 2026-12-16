@@ -1,8 +1,10 @@
 import { Injectable } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 import { ApiService } from './api.service';
 import {
+  AddressSuggestion,
+  AddressSuggestionResponse,
   CreateStorePayload,
   StoreItem,
   StoreListResponse,
@@ -92,5 +94,18 @@ export class StoresService {
       store_id: storeId
     };
     return this.apiService.post<UserStoreMutationResponse>('/user_store', payload);
+  }
+
+  getAddressSuggestions(query: string): Observable<AddressSuggestion[]> {
+    const cleaned = (query || '').trim();
+    if (cleaned.length < 3) {
+      return of([]);
+    }
+    return this.apiService
+      .get<AddressSuggestionResponse>(`/store/address-suggestions?q=${encodeURIComponent(cleaned)}`)
+      .pipe(
+        catchError(() => of({ success: false, data: [] as AddressSuggestion[] })),
+        map(res => res?.data || [])
+      );
   }
 }
