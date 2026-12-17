@@ -61,8 +61,7 @@ export class StoresComponent implements OnInit, OnDestroy {
 
   get canCreateStore(): boolean {
     return (
-      this.authService.hasPermission('add_store') &&
-      this.authService.currentUser?.role?.scope === 'COMPANY'
+      this.authService.hasPermission('add_store')
     );
   }
 
