@@ -19,6 +19,7 @@ export class PaginationComponent {
 
   @Input() currentPage = 1;
   @Input() totalPages = 0;
+  @Input() totalItems: number | null = null;
   @Input() pageSize = 10;
   @Input() loading = false;
 
@@ -33,6 +34,16 @@ export class PaginationComponent {
 
   get hasNext(): boolean {
     return this.currentPage < this.totalPages;
+  }
+
+  get startItem(): number {
+    if (!this.totalItems) return 0;
+    return (this.currentPage - 1) * this.pageSize + 1;
+  }
+
+  get endItem(): number {
+    if (!this.totalItems) return 0;
+    return Math.min(this.currentPage * this.pageSize, this.totalItems);
   }
 
   firstPage(): void {
