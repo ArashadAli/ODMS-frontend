@@ -7,6 +7,7 @@ import { catchError, debounceTime, distinctUntilChanged, finalize, switchMap, ta
 import { LucideAngularModule } from 'lucide-angular';
 import { AddressSuggestion, StoreAssignedUser, StoreItem } from 'src/app/core/models/store.model';
 import { CompanyUser } from 'src/app/core/models/user.model';
+import { ApiService } from 'src/app/core/services/api.service';
 import { AuthService } from 'src/app/core/services/auth.service';
 import { StoresService } from 'src/app/core/services/stores.service';
 import { UsersService } from 'src/app/core/services/users.service';
@@ -79,6 +80,7 @@ export class StoreFormComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private router: Router,
     public authService: AuthService,
+    private apiService: ApiService,
     private storesService: StoresService,
     private usersService: UsersService,
     private toastService: CustomToastService
@@ -154,7 +156,7 @@ export class StoreFormComponent implements OnInit, OnDestroy {
           if ((q || '').trim().length < 3) {
             return of([] as AddressSuggestion[]);
           }
-          return this.storesService
+          return this.apiService
             .getAddressSuggestions(q)
             .pipe(finalize(() => (this.searchingAddress = false)));
         }),

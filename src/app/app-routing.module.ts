@@ -146,9 +146,32 @@ const routes: Routes = [
       },
       {
         path: 'riders',
-        canActivate: [permissionGuard('view_rider')],
         data: { breadcrumb: 'Riders' },
-        loadComponent: () => import('./features/riders/riders.component').then(m => m.RidersComponent)
+        children: [
+          {
+            path: '',
+            canActivate: [permissionGuard('view_rider')],
+            loadComponent: () => import('./features/riders/riders.component').then(m => m.RidersComponent)
+          },
+          {
+            path: 'create',
+            canActivate: [permissionGuard('add_rider')],
+            data: { breadcrumb: 'Add Rider', mode: 'create' },
+            loadComponent: () => import('./features/riders/rider-form/rider-form.component').then(m => m.RiderFormComponent)
+          },
+          {
+            path: ':id/edit',
+            canActivate: [permissionGuard('change_rider')],
+            data: { breadcrumb: 'Edit Rider', mode: 'edit' },
+            loadComponent: () => import('./features/riders/rider-form/rider-form.component').then(m => m.RiderFormComponent)
+          },
+          {
+            path: ':id',
+            canActivate: [permissionGuard('view_rider')],
+            data: { breadcrumb: 'Rider Details', mode: 'view' },
+            loadComponent: () => import('./features/riders/rider-form/rider-form.component').then(m => m.RiderFormComponent)
+          }
+        ]
       },
       {
         path: 'access-denied',

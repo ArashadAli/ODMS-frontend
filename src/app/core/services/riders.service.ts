@@ -1,103 +1,87 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { ApiService } from './api.service';
 import {
-  CreateRiderResponse,
-  OneRiderResponse,
-  Rider,
-  RiderResponse,
-  UpdateRiderStatusResponse,
-  AvailableRiderResponse
-} from '../models/rider-response.model';
+  CreateRiderPayload,
+  RiderItem,
+  RiderListResponse,
+  RiderMutationResponse,
+  RiderStoreActionPayload,
+  RiderStoreMutationResponse,
+  UpdateRiderPayload
+} from '../models/rider.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class RidersService {
+  constructor(private apiService: ApiService) {}
 
-  constructor(
-    private apiService: ApiService
-  ) {}
+  getRiders(params: {
+    page?: number;
+    limit?: number;
+    status?: string;
+    search?: string;
+    orderBy?: string;
+  } = {}): Observable<RiderListResponse> {
+    const query: string[] = [];
+    if (params.page) query.push(`__page=${params.page}`);
+    if (params.limit) query.push(`__limit=${params.limit}`);
+    if (params.status === 'ACTIVE') {
+      query.push('__is_active__bool=true');
+    } else if (params.status === 'INACTIVE') {
+      query.push('__is_active__bool=false');
+    }
+    if (params.search && params.search.trim()) {
+      query.push(`__name__contains=${encodeURIComponent(params.search.trim())}`);
+    }
+    if (params.orderBy) {
+      query.push(`__order_by=${encodeURIComponent(params.orderBy)}`);
+    }
 
-  createRider(riderDetails: any): Observable<OneRiderResponse> {
-    return this.apiService.post<OneRiderResponse>(
-      '/riders',
-      riderDetails
+    const url = `/rider${query.length ? '?' + query.join('&') : ''}`;
+    return this.apiService.get<RiderListResponse>(url).pipe(
+      catchError(err => {
+        if (err?.status === 404) {
+          return of({ success: true, data: [], total: 0 });
+        }
+        return throwError(() => err);
+      })
     );
   }
 
-  getPaginatedRiders(
-    page: number = 1,
-    limit: number = 5,
-    search: string = '',
-    status: string = '',
-    availability: string = '',
-    sortBy: string = 'created_at',
-    sortOrder: string = 'desc'
-  ): Observable<RiderResponse> {
-
-    let url =
-      `/riders/paginate?page=${page}&limit=${limit}`;
-
-    if (search) {
-      url += `&search=${encodeURIComponent(search)}`;
-    }
-
-    if (status) {
-      url += `&status=${encodeURIComponent(status)}`;
-    }
-
-    if (availability) {
-      url += `&availability=${encodeURIComponent(availability)}`;
-    }
-
-    if (sortBy) {
-      url += `&sort_by=${encodeURIComponent(sortBy)}`;
-    }
-
-    if (sortOrder) {
-      url += `&sort_order=${encodeURIComponent(sortOrder)}`;
-    }
-
-    return this.apiService.get<RiderResponse>(url);
+  getRiderById(id: string): Observable<RiderItem> {
+    return this.apiService.get<RiderItem>(`/rider/${id}`);
   }
 
-  updateRiderStatus(riderId: string): Observable<UpdateRiderStatusResponse> {
-
-    return this.apiService.patch<UpdateRiderStatusResponse>(
-      `/riders/rider-action/${riderId}`,
-      {}
-    );
+  createRider(payload: CreateRiderPayload): Observable<RiderMutationResponse> {
+    return this.apiService.post<RiderMutationResponse>('/rider', payload);
   }
 
-  getRiderById(riderId: string): Observable<OneRiderResponse> {
-    return this.apiService.get<OneRiderResponse>(
-      `/riders/rider/${riderId}`
-    )
+  updateRider(id: string, payload: UpdateRiderPayload): Observable<RiderMutationResponse> {
+    return this.apiService.patch<RiderMutationResponse>(`/rider/${id}`, payload);
   }
 
-  updateRiderById(riderId: string, updateDetails: any): Observable<UpdateRiderStatusResponse> {
-    return this.apiService.patch<UpdateRiderStatusResponse>(
-      `/riders/${riderId}`,
-      updateDetails
-    );
+  updateRiderStatus(id: string, is_active: boolean): Observable<RiderMutationResponse> {
+    return this.apiService.patch<RiderMutationResponse>(`/rider/${id}`, { is_active });
   }
 
-  deleteRiderById(riderId: string): Observable<UpdateRiderStatusResponse> {
-    return this.apiService.delete<UpdateRiderStatusResponse>(
-      `/riders/delete-rider/${riderId}`
-    )
+  assignStoreToRider(riderId: string, storeId: string): Observable<RiderStoreMutationResponse> {
+    const payload: RiderStoreActionPayload = {
+      __action: 'add',
+      rider_id: riderId,
+      store_id: storeId
+    };
+    return this.apiService.post<RiderStoreMutationResponse>('/rider_store', payload);
   }
 
-  getAvailableRiders(): Observable<AvailableRiderResponse> {
-    return this.apiService.get<AvailableRiderResponse>(
-      '/riders/available-rider'
-    )
-  }
-
-  getBusyRiders(): Observable<AvailableRiderResponse> {
-    return this.apiService.get<AvailableRiderResponse>(
-      '/riders/busy-rider'
-    )
+  removeStoreFromRider(riderId: string, storeId: string): Observable<RiderStoreMutationResponse> {
+    const payload: RiderStoreActionPayload = {
+      __action: 'remove',
+      rider_id: riderId,
+      store_id: storeId
+    };
+    return this.apiService.post<RiderStoreMutationResponse>('/rider_store', payload);
   }
 }

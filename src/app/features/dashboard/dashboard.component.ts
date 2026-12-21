@@ -7,15 +7,18 @@ import { catchError, finalize, takeUntil } from 'rxjs/operators';
 import { LucideAngularModule } from 'lucide-angular';
 import { AuthService } from 'src/app/core/services/auth.service';
 import { CompaniesService } from 'src/app/core/services/companies.service';
+import { DashboardService } from 'src/app/core/services/dashboard.service';
 import { AuditLogsService } from 'src/app/core/services/audit-logs.service';
 import { Company, MonthlyTrendPoint } from 'src/app/core/models/company.model';
+import { CompanyDashboardStats } from 'src/app/core/models/dashboard-response.model';
 import { AuditLog } from 'src/app/core/models/audit-log.model';
 import { AppDatePipe } from 'src/app/shared/pipes/app-date.pipe';
+import { InitialsPipe } from 'src/app/shared/pipes/initials.pipe';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule, AppDatePipe],
+  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule, AppDatePipe, InitialsPipe],
   templateUrl: './dashboard.component.html'
 })
 export class DashboardComponent implements OnInit, OnDestroy {
@@ -24,6 +27,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   loading = false;
   loadingTrend = false;
 
+  // Super Admin stats
   totalCompanies = 0;
   activeCompanies = 0;
   inactiveCompanies = 0;
@@ -40,9 +44,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
   recentCompanies: Company[] = [];
   recentLogs: AuditLog[] = [];
 
+  // Company / Store Dashboard stats
+  companyStats: CompanyDashboardStats | null = null;
+
   constructor(
     public authService: AuthService,
     private companiesService: CompaniesService,
+    private dashboardService: DashboardService,
     private auditLogsService: AuditLogsService
   ) {}
 
@@ -53,6 +61,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
   get firstName(): string {
     const name = this.authService.currentUser?.name || 'Admin';
     return name.split(' ')[0];
+  }
+
+  get isStoreScope(): boolean {
+    return this.authService.currentUser?.role?.scope === 'STORE';
   }
 
   get maxMonthlyCount(): number {
@@ -86,15 +98,18 @@ export class DashboardComponent implements OnInit, OnDestroy {
           this.recentLogs = res.recentLogs.data || [];
         });
     } else {
-      this.auditLogsService
-        .getLogs({ page: 1, limit: 5 })
-        .pipe(
-          catchError(() => of({ success: true, data: [], total: 0 })),
-          takeUntil(this.destroy$),
-          finalize(() => (this.loading = false))
-        )
+      const logs$ = this.authService.hasPermission('view_log')
+        ? this.auditLogsService.getLogs({ page: 1, limit: 5 }).pipe(catchError(() => of({ success: true, data: [], total: 0 })))
+        : of({ success: true, data: [] as AuditLog[], total: 0 });
+
+      forkJoin({
+        stats: this.dashboardService.getCompanyDashboardStats().pipe(catchError(() => of(null))),
+        recentLogs: logs$
+      })
+        .pipe(takeUntil(this.destroy$), finalize(() => (this.loading = false)))
         .subscribe(res => {
-          this.recentLogs = res.data || [];
+          this.companyStats = res.stats?.data || null;
+          this.recentLogs = res.recentLogs.data || [];
         });
     }
   }

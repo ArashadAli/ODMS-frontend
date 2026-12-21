@@ -2,15 +2,17 @@ import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { Subject } from 'rxjs';
-import { finalize, takeUntil } from 'rxjs/operators';
+import { of, Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged, finalize, switchMap, takeUntil, tap } from 'rxjs/operators';
 import { LucideAngularModule } from 'lucide-angular';
 import { Company } from 'src/app/core/models/company.model';
+import { AddressSuggestion } from 'src/app/core/models/store.model';
+import { ApiService } from 'src/app/core/services/api.service';
 import { CompaniesService } from 'src/app/core/services/companies.service';
 import { CustomToastService } from 'src/app/core/services/toast.service';
 import { BreadcrumbComponent } from 'src/app/shared/components/breadcrumb/breadcrumb.component';
 import { formatApiError } from 'src/app/shared/utils/error.utils';
-import { limitMobileNumber } from 'src/app/shared/utils/validation.utils';
+import {limitMobileNumber,STRONG_PASSWORD_ERROR,STRONG_PASSWORD_PATTERN} from 'src/app/shared/utils/validation.utils';
 
 @Component({
   selector: 'app-company-form',
@@ -26,16 +28,23 @@ export class CompanyFormComponent implements OnInit, OnDestroy {
 
   form!: FormGroup;
   loadingCompany = false;
+  readonly passwordError = STRONG_PASSWORD_ERROR;
   saving = false;
   errorMessage = '';
   showPassword = false;
 
+  addressSuggestions: AddressSuggestion[] = [];
+  searchingAddress = false;
+  showAddressSuggestions = false;
+
   private destroy$ = new Subject<void>();
+  private addressSearch$ = new Subject<string>();
 
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private router: Router,
+    private apiService: ApiService,
     private companiesService: CompaniesService,
     private toastService: CustomToastService
   ) {}
@@ -57,9 +66,37 @@ export class CompanyFormComponent implements OnInit, OnDestroy {
         admin_name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(55)]],
         admin_email: ['', [Validators.required, Validators.email]],
         admin_mobile: ['', [Validators.required, Validators.pattern(/^[0-9]{10}$/)]],
-        admin_password: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(128)]]
+        admin_password: ['', [Validators.required, Validators.pattern(STRONG_PASSWORD_PATTERN)]]
       });
     }
+
+    this.addressSearch$
+      .pipe(
+        debounceTime(350),
+        distinctUntilChanged(),
+        tap(q => {
+          if ((q || '').trim().length < 3) {
+            this.addressSuggestions = [];
+            this.showAddressSuggestions = false;
+            this.searchingAddress = false;
+          } else {
+            this.searchingAddress = true;
+          }
+        }),
+        switchMap(q => {
+          if ((q || '').trim().length < 3) {
+            return of([] as AddressSuggestion[]);
+          }
+          return this.apiService
+            .getAddressSuggestions(q)
+            .pipe(finalize(() => (this.searchingAddress = false)));
+        }),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(list => {
+        this.addressSuggestions = list;
+        this.showAddressSuggestions = list.length > 0;
+      });
   }
 
   private loadCompany(id: string): void {
@@ -91,9 +128,27 @@ export class CompanyFormComponent implements OnInit, OnDestroy {
     limitMobileNumber(event, this.form.get('admin_mobile'));
   }
 
+  onAddressInput(event: Event): void {
+    const value = (event.target as HTMLInputElement)?.value || '';
+    this.addressSearch$.next(value);
+  }
+
+  selectAddressSuggestion(item: AddressSuggestion): void {
+    this.form.patchValue({ address: item.full_address });
+    this.form.get('address')?.markAsDirty();
+    this.addressSuggestions = [];
+    this.showAddressSuggestions = false;
+  }
+
+  closeAddressSuggestions(): void {
+    this.showAddressSuggestions = false;
+  }
+
   resetForm(): void {
     this.errorMessage = '';
     this.showPassword = false;
+    this.addressSuggestions = [];
+    this.showAddressSuggestions = false;
     this.form.reset({
       name: '',
       address: '',

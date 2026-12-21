@@ -1,229 +1,329 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, Renderer2 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Subject, of } from 'rxjs';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { forkJoin, of, Subject } from 'rxjs';
 import { catchError, finalize, takeUntil } from 'rxjs/operators';
-import { RidersService } from 'src/app/core/services/riders.service';
-import { CustomToastService } from 'src/app/core/services/toast.service';
 import { LucideAngularModule } from 'lucide-angular';
-import { ConfirmationDialogComponent } from 'src/app/shared/components/confirmation-dialog/confirmation-dialog.component';
-import { limitMobileNumber, scrollToFirstInvalidControl } from 'src/app/shared/utils/validation.utils';
+import { RiderAssignedStore, RiderItem } from 'src/app/core/models/rider.model';
+import { StoreItem } from 'src/app/core/models/store.model';
+import { AuthService } from 'src/app/core/services/auth.service';
+import { RidersService } from 'src/app/core/services/riders.service';
+import { StoresService } from 'src/app/core/services/stores.service';
+import { CustomToastService } from 'src/app/core/services/toast.service';
+import { BreadcrumbComponent } from 'src/app/shared/components/breadcrumb/breadcrumb.component';
+import { AppDatePipe } from 'src/app/shared/pipes/app-date.pipe';
+import { formatApiError } from 'src/app/shared/utils/error.utils';
+import { formatLabel } from 'src/app/shared/utils/format.utils';
+import { limitMobileNumber } from 'src/app/shared/utils/validation.utils';
 
 @Component({
   selector: 'app-rider-form',
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     ReactiveFormsModule,
+    RouterModule,
     LucideAngularModule,
-    ConfirmationDialogComponent
+    BreadcrumbComponent,
+    AppDatePipe
   ],
   templateUrl: './rider-form.component.html',
   styleUrls: ['./rider-form.component.css']
 })
 export class RiderFormComponent implements OnInit, OnDestroy {
-  @Input() mode: 'create' | 'view' | 'edit' = 'create';
-  @Input() riderId: string | null = null;
-  @Output() close = new EventEmitter<void>();
-  @Output() saved = new EventEmitter<void>();
+  mode: 'create' | 'edit' | 'view' = 'create';
+  riderId: string | null = null;
+  rider: RiderItem | null = null;
 
-  riderForm!: FormGroup;
-  loading = false;
-  showConfirmation = false;
+  readonly vehicleSuggestions = ['Bike', 'Scooter', 'Bicycle', 'Car', 'Van', 'EV'];
+
+  form!: FormGroup;
+  loadingData = false;
+  saving = false;
+  errorMessage = '';
+  storeError = '';
+
+  vehicleDropdownOpen = false;
+  storeDropdownOpen = false;
+  storeSearchText = '';
+
+  companyStores: StoreItem[] = [];
+  assignedStores: RiderAssignedStore[] = [];
+  selectedStoreId = '';
+
   private destroy$ = new Subject<void>();
 
   constructor(
     private fb: FormBuilder,
+    private route: ActivatedRoute,
+    private router: Router,
+    public authService: AuthService,
     private ridersService: RidersService,
-    private toastService: CustomToastService,
-    private renderer: Renderer2
+    private storesService: StoresService,
+    private toastService: CustomToastService
   ) {}
 
+  get isReadOnly(): boolean {
+    return this.mode === 'view';
+  }
+
+  get isStoreScope(): boolean {
+    return this.authService.currentUser?.role?.scope === 'STORE';
+  }
+
+  get canManageStores(): boolean {
+    return !this.isReadOnly && this.authService.hasPermission('view_store');
+  }
+
+  get filteredVehicleTypes(): string[] {
+    const q = (this.form?.get('vehicle_type')?.value || '').trim().toLowerCase();
+    if (!q) return this.vehicleSuggestions;
+    return this.vehicleSuggestions.filter(v => v.toLowerCase().includes(q));
+  }
+
+  get availableStoresToAssign(): StoreItem[] {
+    const assignedIds = new Set(this.assignedStores.map(s => s.id));
+    return this.companyStores.filter(s => s.is_active && !assignedIds.has(s.id));
+  }
+
+  get filteredAvailableStores(): StoreItem[] {
+    const q = (this.storeSearchText || '').trim().toLowerCase();
+    if (!q) return this.availableStoresToAssign;
+    return this.availableStoresToAssign.filter(
+      s => s.name.toLowerCase().includes(q) || (s.code || '').toLowerCase().includes(q)
+    );
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement | null;
+    if (!target?.closest('[data-dropdown="vehicle"]')) {
+      this.vehicleDropdownOpen = false;
+    }
+    if (!target?.closest('[data-dropdown="store"]')) {
+      this.storeDropdownOpen = false;
+    }
+  }
+
   ngOnInit(): void {
-    this.renderer.addClass(document.body, 'overflow-hidden');
-    this.initializeForm();
-    if ((this.mode === 'view' || this.mode === 'edit') && this.riderId) {
-      this.getRider(this.riderId);
-    }
-    if (this.mode === 'view') {
-      this.riderForm.disable();
-    }
-  }
+    this.riderId = this.route.snapshot.paramMap.get('id');
+    const routeMode = this.route.snapshot.data['mode'] as 'create' | 'edit' | 'view' | undefined;
+    this.mode = routeMode || (this.riderId ? 'edit' : 'create');
 
-  initializeForm(): void {
-    this.riderForm = this.fb.group({
-      name: ['', [Validators.required, Validators.minLength(2)]],
-      mobile: ['', [Validators.required, Validators.pattern(/^[0-9]{10}$/)]],
-      vehicle_type: [''],
-      vehicle_number: [''],
-      status: ['ACTIVE', Validators.required]
+    this.form = this.fb.group({
+      name: [{ value: '', disabled: this.isReadOnly },[Validators.required, Validators.minLength(2), Validators.maxLength(80), Validators.pattern(/\S/)]],
+      mobile_number: [{ value: '', disabled: this.isReadOnly },[Validators.required, Validators.pattern(/^[0-9]{10}$/)]],
+      email: [{ value: '', disabled: this.isReadOnly },[Validators.email, Validators.maxLength(127)]],
+      vehicle_type: [{ value: '', disabled: this.isReadOnly },[Validators.required, Validators.minLength(2), Validators.maxLength(30), Validators.pattern(/\S/)]],
+      vehicle_number: [{ value: '', disabled: this.isReadOnly },[Validators.required, Validators.minLength(2), Validators.maxLength(30), Validators.pattern(/\S/)]]
     });
+
+    this.loadInitialData();
   }
 
-  getRider(id: string): void {
-    this.loading = true;
-    this.ridersService
-      .getRiderById(id)
-      .pipe(
-        takeUntil(this.destroy$),
-        catchError(error => {
-          this.toastService.error(error?.error?.message || 'Failed to fetch rider');
-          return of(null);
-        }),
-        finalize(() => {
-          this.loading = false;
-        })
-      )
-      .subscribe(response => {
-        if (!response?.success) {
+  private loadInitialData(): void {
+    this.loadingData = true;
+    const rider$ = this.riderId ? this.ridersService.getRiderById(this.riderId).pipe(catchError(() => of(null))) : of(null);
+
+    const stores$ = this.canManageStores
+      ? this.storesService.getStores({ limit: 100, status: 'ACTIVE', orderBy: 'name' }).pipe(catchError(() => of({ success: true, data: [] as StoreItem[], total: 0 })))
+      : of({ success: true, data: [] as StoreItem[], total: 0 });
+
+    forkJoin({ rider: rider$, stores: stores$ })
+      .pipe(takeUntil(this.destroy$), finalize(() => (this.loadingData = false)))
+      .subscribe(res => {
+        if (this.riderId && !res.rider) {
+          this.toastService.error('Rider not found');
+          this.router.navigate(['/riders']);
           return;
         }
-        const rider = response.data.rider;
-        this.riderForm.patchValue({
-          name: rider.name,
-          mobile: rider.mobile,
-          vehicle_type: rider.vehicle_type,
-          vehicle_number: rider.vehicle_number,
-          status: rider.status
-        });
-        if (this.mode === 'view') {
-          this.riderForm.disable();
+
+        this.rider = res.rider;
+        this.companyStores = res.stores.data || [];
+
+        if (this.rider) {
+          this.assignedStores = [...(this.rider.stores || [])];
+          this.form.patchValue({
+            name: this.rider.name || '',
+            mobile_number: this.rider.mobile_number || '',
+            email: this.rider.email || '',
+            vehicle_type: this.rider.vehicle_type ? formatLabel(this.rider.vehicle_type) : '',
+            vehicle_number: this.rider.vehicle_number || ''
+          });
         }
       });
   }
 
   isInvalid(controlName: string): boolean {
-    const control = this.riderForm.get(controlName);
-    return !!(control && control.invalid && (control.dirty || control.touched));
+    const c = this.form.get(controlName);
+    return !!(c && c.invalid && (c.dirty || c.touched));
   }
 
-  getErrorMessage(controlName: string): string {
-    const control = this.riderForm.get(controlName);
-    if (!control) {
-      return '';
-    }
-    if (control.hasError('required')) {
-      return `${controlName} field is required`;
-    }
-    if (control.hasError('pattern') && controlName === 'mobile') {
-      return 'Mobile number must be 10 digits';
-    }
-    if (control.hasError('minlength')) {
-      return 'Minimum 2 characters required';
-    }
-    return '';
+  onMobileInput(event: Event): void {
+    limitMobileNumber(event, this.form.get('mobile_number'));
   }
 
-  resetRider(): void {
-    this.showConfirmation = false;
-    this.riderForm.reset({ status: 'ACTIVE' });
+  openVehicleDropdown(): void {
+    if (this.isReadOnly) return;
+    this.vehicleDropdownOpen = true;
+    this.storeDropdownOpen = false;
   }
 
-  limitMobileLength(event: Event): void {
-    limitMobileNumber(event, this.riderForm.get('mobile'));
+  toggleVehicleDropdown(event: MouseEvent): void {
+    event.stopPropagation();
+    if (this.isReadOnly) return;
+    this.vehicleDropdownOpen = !this.vehicleDropdownOpen;
+    this.storeDropdownOpen = false;
+  }
+
+  selectVehicleType(vehicle: string): void {
+    this.form.get('vehicle_type')?.setValue(vehicle);
+    this.form.get('vehicle_type')?.markAsDirty();
+    this.vehicleDropdownOpen = false;
+  }
+
+  clearVehicleType(event: MouseEvent): void {
+    event.stopPropagation();
+    if (this.isReadOnly) return;
+    this.form.get('vehicle_type')?.setValue('');
+    this.form.get('vehicle_type')?.markAsDirty();
+    this.vehicleDropdownOpen = false;
+  }
+
+  openStoreDropdown(): void {
+    if (!this.canManageStores || this.availableStoresToAssign.length === 0) return;
+    this.storeDropdownOpen = true;
+    this.vehicleDropdownOpen = false;
+  }
+
+  toggleStoreDropdown(event: MouseEvent): void {
+    event.stopPropagation();
+    if (!this.canManageStores || this.availableStoresToAssign.length === 0) return;
+    this.storeDropdownOpen = !this.storeDropdownOpen;
+    this.vehicleDropdownOpen = false;
+  }
+
+  onStoreSearchInput(value: string): void {
+    this.storeSearchText = value;
+    this.selectedStoreId = '';
+    this.storeDropdownOpen = true;
+  }
+
+  selectStoreOption(store: StoreItem): void {
+    this.selectedStoreId = store.id;
+    this.storeSearchText = store.name;
+    this.storeDropdownOpen = false;
+  }
+
+  clearSelectedStore(event: MouseEvent): void {
+    event.stopPropagation();
+    this.selectedStoreId = '';
+    this.storeSearchText = '';
+    this.storeDropdownOpen = false;
+  }
+
+  addSelectedStore(): void {
+    if (!this.selectedStoreId || !this.canManageStores) return;
+    const store = this.companyStores.find(s => s.id === this.selectedStoreId);
+    if (!store) return;
+
+    this.assignedStores = [
+      ...this.assignedStores,
+      { id: store.id, name: store.name, code: store.code, is_active: store.is_active }
+    ];
+    this.selectedStoreId = '';
+    this.storeSearchText = '';
+    this.storeDropdownOpen = false;
+    this.storeError = '';
+  }
+
+  removeAssignedStore(store: RiderAssignedStore): void {
+    if (!this.canManageStores) return;
+    if (this.isStoreScope && this.assignedStores.length <= 1) {
+      this.storeError = 'Store-scoped users must keep at least one store assigned.';
+      return;
+    }
+    this.assignedStores = this.assignedStores.filter(s => s.id !== store.id);
+    this.storeError = '';
+  }
+
+  resetForm(): void {
+    this.errorMessage = '';
+    this.storeError = '';
+    this.selectedStoreId = '';
+    this.storeSearchText = '';
+    this.assignedStores = [];
+    this.vehicleDropdownOpen = false;
+    this.storeDropdownOpen = false;
+    this.form.reset({
+      name: '',
+      mobile_number: '',
+      email: '',
+      vehicle_type: '',
+      vehicle_number: ''
+    });
   }
 
   submit(): void {
-    if (this.mode === 'view') {
-      return;
-    }
-    if (this.riderForm.invalid) {
-      this.riderForm.markAllAsTouched();
-      scrollToFirstInvalidControl(this.riderForm);
-      return;
-    }
-    if (this.mode === 'create') {
-      this.showConfirmation = true;
-      return;
-    }
-    if (this.mode === 'edit') {
-      this.updateRider();
-    }
-  }
+    if (this.isReadOnly || this.saving || this.loadingData) return;
+    this.errorMessage = '';
+    this.storeError = '';
 
-  confirmCreateRider(): void {
-    if (this.mode !== 'create' || this.loading || !this.showConfirmation || this.riderForm.invalid) {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
       return;
     }
-    this.showConfirmation = false;
-    this.createRider();
-  }
 
-  cancelConfirmation(): void {
-    if (!this.loading) {
-      this.showConfirmation = false;
+    if (this.isStoreScope && this.assignedStores.length === 0) {
+      this.storeError = 'Please assign at least one store to this rider.';
+      return;
     }
-  }
 
-  createRider(): void {
-    const payload = this.riderForm.getRawValue();
-    this.loading = true;
-    this.ridersService
-      .createRider(payload)
-      .pipe(
-        takeUntil(this.destroy$),
-        finalize(() => {
-          this.loading = false;
-        })
-      )
-      .subscribe({
-        next: response => {
-          if (response.success) {
-            this.toastService.success(response.message || 'Rider created successfully');
-            this.saved.emit();
-            this.close.emit();
+    const raw = this.form.getRawValue();
+    const payload = {
+      name: raw.name.trim(),
+      mobile_number: raw.mobile_number.trim(),
+      email: raw.email ? raw.email.trim().toLowerCase() : null,
+      vehicle_type: raw.vehicle_type.trim(),
+      vehicle_number: raw.vehicle_number.trim().toUpperCase(),
+      ...(this.canManageStores ? { store_ids: this.assignedStores.map(s => s.id) } : {})
+    };
+
+    this.saving = true;
+
+    if (this.mode === 'edit' && this.riderId) {
+      this.ridersService
+        .updateRider(this.riderId, payload)
+        .pipe(takeUntil(this.destroy$), finalize(() => (this.saving = false)))
+        .subscribe({
+          next: res => {
+            this.toastService.success(res?.message || 'Rider updated successfully');
+            this.router.navigate(['/riders']);
+          },
+          error: err => {
+            this.errorMessage = formatApiError(err);
           }
-        }
-      });
-  }
-
-  updateRider(): void {
-    if (!this.riderId) {
-      return;
-    }
-    const payload = this.riderForm.getRawValue();
-    this.loading = true;
-    this.ridersService
-      .updateRiderById(this.riderId, payload)
-      .pipe(
-        takeUntil(this.destroy$),
-        finalize(() => {
-          this.loading = false;
-        })
-      )
-      .subscribe({
-        next: response => {
-          if (response.success) {
-            this.toastService.success(response.message || 'Rider updated successfully');
-            this.saved.emit();
-            this.close.emit();
+        });
+    } else {
+      this.ridersService
+        .createRider(payload)
+        .pipe(takeUntil(this.destroy$), finalize(() => (this.saving = false)))
+        .subscribe({
+          next: res => {
+            const created = Array.isArray(res?.data) ? res.data[0] : res?.data;
+            this.toastService.success(`${created?.name || payload.name} created successfully`);
+            this.router.navigate(['/riders']);
+          },
+          error: err => {
+            this.errorMessage = formatApiError(err);
           }
-        }
-      });
-  }
-
-  get drawerTitle(): string {
-    if (this.mode === 'create') {
-      return 'Create Rider';
+        });
     }
-    if (this.mode === 'edit') {
-      return 'Edit Rider';
-    }
-    return 'Rider Details';
-  }
-
-  get drawerSubtitle(): string {
-    if (this.mode === 'create') {
-      return 'Add a new rider';
-    }
-    if (this.mode === 'edit') {
-      return 'Update rider information';
-    }
-    return 'View rider details';
   }
 
   ngOnDestroy(): void {
-    this.renderer.removeClass(document.body, 'overflow-hidden');
     this.destroy$.next();
     this.destroy$.complete();
   }

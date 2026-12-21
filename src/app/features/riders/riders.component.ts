@@ -1,17 +1,22 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
-import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
-import { RidersService } from 'src/app/core/services/riders.service';
-import { Rider } from 'src/app/core/models/rider-response.model';
-import { Subject, of } from 'rxjs';
-import { takeUntil, finalize, debounceTime, distinctUntilChanged, switchMap, catchError } from 'rxjs/operators';
-import { BreadcrumbComponent } from 'src/app/shared/components/breadcrumb/breadcrumb.component';
-import { CustomToastService } from 'src/app/core/services/toast.service';
-import { RiderFormComponent } from './rider-form/rider-form.component';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged, finalize, takeUntil } from 'rxjs/operators';
 import { LucideAngularModule } from 'lucide-angular';
+import { RiderItem } from 'src/app/core/models/rider.model';
+import { AuthService } from 'src/app/core/services/auth.service';
+import { RidersService } from 'src/app/core/services/riders.service';
+import { CustomToastService } from 'src/app/core/services/toast.service';
+import { BreadcrumbComponent } from 'src/app/shared/components/breadcrumb/breadcrumb.component';
 import { PaginationComponent } from 'src/app/shared/components/pagination/pagination.component';
 import { ConfirmationDialogComponent } from 'src/app/shared/components/confirmation-dialog/confirmation-dialog.component';
-
+import { SortHeaderComponent } from 'src/app/shared/components/sort-header/sort-header.component';
+import { AppDatePipe } from 'src/app/shared/pipes/app-date.pipe';
+import { InitialsPipe } from 'src/app/shared/pipes/initials.pipe';
+import { formatLabel } from 'src/app/shared/utils/format.utils';
+import { SortState, toggleSort, toOrderByParam } from 'src/app/shared/utils/sort.utils';
 
 @Component({
   selector: 'app-riders',
@@ -19,293 +24,159 @@ import { ConfirmationDialogComponent } from 'src/app/shared/components/confirmat
   imports: [
     CommonModule,
     FormsModule,
-    ReactiveFormsModule,
-    BreadcrumbComponent,
-    RiderFormComponent,
+    RouterModule,
     LucideAngularModule,
+    BreadcrumbComponent,
     PaginationComponent,
-    ConfirmationDialogComponent
+    ConfirmationDialogComponent,
+    SortHeaderComponent,
+    AppDatePipe,
+    InitialsPipe
   ],
   templateUrl: './riders.component.html',
   styleUrls: ['./riders.component.css']
 })
-
 export class RidersComponent implements OnInit, OnDestroy {
-
   private destroy$ = new Subject<void>();
+  private searchSubject = new Subject<string>();
 
-  riders: Rider[] = [];
+  riders: RiderItem[] = [];
   loading = false;
+
   currentPage = 1;
-  pageSize = 5;
-  totalPages = 0;
+  pageSize = 10;
   totalRiders = 0;
-  filterForm!: FormGroup;
-  showFilters = false;
-  sortBy = 'created_at';
-  sortOrder = 'desc';
-  drawerOpen = false;
-  drawerMode: 'create' | 'view' | 'edit' = 'create';
-  selectedRiderId: string | null = null;
-  openActionMenuId: string | null = null;
-  showDeleteConfirmation = false;
-  selectedRiderToDelete: Rider | null = null;
-  deletingRider = false;
+  totalPages = 0;
+
+  statusFilter: 'ALL' | 'ACTIVE' | 'INACTIVE' = 'ALL';
+  searchQuery = '';
+  sort: SortState = { field: 'created_on', direction: 'desc' };
+
+  statusDialogOpen = false;
+  riderToToggle: RiderItem | null = null;
+  togglingStatus = false;
+
+  readonly formatLabel = formatLabel;
 
   constructor(
+    public authService: AuthService,
     private ridersService: RidersService,
-    private fb: FormBuilder,
     private toastService: CustomToastService
-  ) { }
+  ) {}
+
+  get isStoreScope(): boolean {
+    return this.authService.currentUser?.role?.scope === 'STORE';
+  }
 
   ngOnInit(): void {
-    this.filterForm = this.fb.group({
-      search: [''],
-      status: [''],
-      availability: [''],
-      sortBy: ['created_at'],
-      sortOrder: ['desc']
-    });
-
-    this.getPaginatedRiders();
-    this.setupFilterListeners();
-  }
-
-  setupFilterListeners(): void {
-
-    this.filterForm.valueChanges
-      .pipe(
-        debounceTime(300),
-        distinctUntilChanged((previous, current) => JSON.stringify(previous) === JSON.stringify(current)),
-        switchMap(filters => {
-          this.currentPage = 1;
-          this.loading = true;
-          return this.ridersService
-            .getPaginatedRiders(
-              this.currentPage,
-              this.pageSize,
-              filters.search,
-              filters.status,
-              filters.availability,
-              filters.sortBy,
-              filters.sortOrder
-            )
-            .pipe(
-              catchError(error => {
-                return of(null);
-              }),
-              finalize(() => {
-                this.loading = false;
-              })
-
-            );
-        }),
-        takeUntil(this.destroy$)
-      )
-      .subscribe(response => {
-        if (!response) {
-          return;
-        }
-        if (response.success) {
-          this.riders = response.data.riders;
-          this.currentPage = response.pagination.page;
-          this.pageSize = response.pagination.limit;
-          this.totalRiders = response.pagination.total;
-          this.totalPages = response.pagination.pages;
-        }
+    this.searchSubject
+      .pipe(debounceTime(350), distinctUntilChanged(), takeUntil(this.destroy$))
+      .subscribe(() => {
+        this.currentPage = 1;
+        this.loadRiders();
       });
+
+    this.loadRiders();
   }
 
-  getPaginatedRiders(): void {
-
-    const filters = this.filterForm?.value || {};
+  loadRiders(): void {
     this.loading = true;
     this.ridersService
-      .getPaginatedRiders(
-        this.currentPage,
-        this.pageSize,
-        filters.search || '',
-        filters.status || '',
-        filters.availability || '',
-        filters.sortBy || 'created_at',
-        filters.sortOrder || 'desc'
-      )
-      .pipe(
-        takeUntil(this.destroy$),
-        finalize(() => {
-          this.loading = false;
-        }),
-        catchError(error => {
-          return of(null);
-        })
-      )
-      .subscribe(response => {
-        if (!response?.success) {
-          return;
+      .getRiders({
+        page: this.currentPage,
+        limit: this.pageSize,
+        status: this.statusFilter,
+        search: this.searchQuery,
+        orderBy: toOrderByParam(this.sort)
+      })
+      .pipe(takeUntil(this.destroy$), finalize(() => (this.loading = false)))
+      .subscribe({
+        next: res => {
+          this.riders = res.data || [];
+          this.totalRiders = res.total || 0;
+          this.totalPages = Math.ceil(this.totalRiders / this.pageSize) || 1;
         }
-        this.riders = response.data.riders;
-        this.currentPage = response.pagination.page;
-        this.pageSize = response.pagination.limit;
-        this.totalRiders = response.pagination.total;
-        this.totalPages = response.pagination.pages;
       });
+  }
+
+  setStatusFilter(status: 'ALL' | 'ACTIVE' | 'INACTIVE'): void {
+    this.statusFilter = status;
+    this.currentPage = 1;
+    this.loadRiders();
+  }
+
+  onSearchChange(value: string): void {
+    this.searchQuery = value;
+    this.searchSubject.next(value);
+  }
+
+  onSort(field: string): void {
+    this.sort = toggleSort(this.sort, field);
+    this.currentPage = 1;
+    this.loadRiders();
+  }
+
+  onPageChange(page: number): void {
+    this.currentPage = page;
+    this.loadRiders();
+  }
+
+  onPageSizeChange(size: number): void {
+    this.pageSize = size;
+    this.currentPage = 1;
+    this.loadRiders();
+  }
+
+  isOpenRider(rider: RiderItem): boolean {
+    return !(rider.stores && rider.stores.length > 0);
+  }
+
+  canEditRider(rider: RiderItem): boolean {
+    if (!this.authService.hasPermission('change_rider')) return false;
+    if (this.isStoreScope && this.isOpenRider(rider)) return false;
+    return true;
+  }
+
+  canToggleRiderStatus(rider: RiderItem): boolean {
+    if (!this.authService.hasPermission('change_rider_status')) return false;
+    if (this.isStoreScope && this.isOpenRider(rider)) return false;
+    return true;
+  }
+
+  openStatusToggle(rider: RiderItem): void {
+    if (!this.canToggleRiderStatus(rider)) return;
+    this.riderToToggle = rider;
+    this.statusDialogOpen = true;
+  }
+
+  confirmStatusToggle(): void {
+    if (!this.riderToToggle || this.togglingStatus) return;
+    const target = this.riderToToggle;
+    const nextActive = !target.is_active;
+
+    this.togglingStatus = true;
+    this.ridersService
+      .updateRiderStatus(target.id, nextActive)
+      .pipe(takeUntil(this.destroy$), finalize(() => (this.togglingStatus = false)))
+      .subscribe({
+        next: res => {
+          this.toastService.success(res?.message || `${target.name} is now ${nextActive ? 'Active' : 'Inactive'}`);
+          this.statusDialogOpen = false;
+          this.riderToToggle = null;
+          this.loadRiders();
+        }
+      });
+  }
+
+  cancelStatusToggle(): void {
+    if (!this.togglingStatus) {
+      this.statusDialogOpen = false;
+      this.riderToToggle = null;
+    }
   }
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
   }
-
-  toggleFilters(): void {
-    this.showFilters = !this.showFilters;
-  }
-
-  get activeFilterCount(): number {
-    if (!this.filterForm) {
-      return 0;
-    }
-    let count = 0;
-    const values = this.filterForm.value;
-    if (values.search && values.search.trim()) count++;
-    if (values.status) count++;
-    if (values.availability) count++;
-    if (values.sortBy && values.sortBy !== 'created_at') count++;
-    if (values.sortOrder && values.sortOrder !== 'desc') count++;
-    return count;
-  }
-
-  resetFilters(): void {
-    this.currentPage = 1;
-    this.filterForm.reset({
-      search: '',
-      status: '',
-      availability: '',
-      sortBy: 'created_at',
-      sortOrder: 'desc'
-    });
-  }
-
-  onPageSizeChange(size: number): void {
-    this.pageSize = size;
-    this.currentPage = 1;
-    this.getPaginatedRiders();
-  }
-
-  onPageChange(page: number): void {
-    this.currentPage = page;
-    this.getPaginatedRiders();
-  }
-
-
-  toggleStatus(rider: Rider): void {
-    this.loading = true;
-    this.ridersService.updateRiderStatus(rider.id).subscribe({
-      next: (response) => {
-        if (response.success) {
-          this.toastService.success(response.message)
-          this.getPaginatedRiders();
-        }
-      },
-      error: (error) => {
-        this.loading = false;
-      }
-    })
-  }
-
-  openCreateDrawer(): void {
-    this.drawerMode = 'create';
-    this.selectedRiderId = null;
-    this.drawerOpen = true;
-  }
-
-  openViewDrawer(rider: Rider): void {
-    this.drawerMode = 'view';
-    this.selectedRiderId = rider.id;
-    this.drawerOpen = true;
-  }
-
-  openEditDrawer(rider: Rider): void {
-    this.drawerMode = 'edit';
-    this.selectedRiderId = rider.id;
-    this.drawerOpen = true;
-  }
-
-  closeDrawer(): void {
-    this.drawerOpen = false;
-    this.selectedRiderId = null;
-  }
-
-  viewRider(rider: Rider): void {
-    this.openViewDrawer(rider);
-  }
-
-  confirmDeleteRider(): void {
-    const rider = this.selectedRiderToDelete;
-    if (!rider || this.deletingRider) {
-      return;
-    }
-    this.deletingRider = true;
-    this.ridersService.deleteRiderById(rider.id)
-      .pipe(
-        takeUntil(this.destroy$),
-        finalize(() => {
-          this.deletingRider = false;
-        })
-      )
-      .subscribe({
-        next: (response) => {
-          if (response?.success) {
-            this.toastService.success(response.message || 'Rider deleted successfully.', 'Success');
-            this.showDeleteConfirmation = false;
-            this.selectedRiderToDelete = null;
-            if (this.riders.length === 1 && this.currentPage > 1) {
-              this.currentPage--;
-            }
-            this.getPaginatedRiders();
-          }
-        },
-        error: (error) => {
-          console.error('Failed to delete rider:', error);
-        }
-      });
-  }
-
-  toggleActionMenu(riderId: string): void {
-    this.openActionMenuId = this.openActionMenuId === riderId ? null : riderId;
-  }
-
-  closeActionMenu(): void {
-    this.openActionMenuId = null;
-  }
-
-  onViewRider(rider: Rider): void {
-    this.closeActionMenu();
-    this.viewRider(rider);
-  }
-
-  onEditRider(rider: Rider): void {
-    this.closeActionMenu();
-    this.openEditDrawer(rider);
-  }
-
-  openDeleteConfirmation(rider: Rider): void {
-    this.closeActionMenu();
-    this.selectedRiderToDelete = rider;
-    this.showDeleteConfirmation = true;
-  }
-
-  cancelDelete(): void {
-    if (this.deletingRider) {
-      return;
-    }
-
-    this.showDeleteConfirmation = false;
-    this.selectedRiderToDelete = null;
-  }
-
-  @HostListener('document:click')
-  onDocumentClick(): void {
-    if (this.openActionMenuId) this.openActionMenuId = null
-  }
-
 }

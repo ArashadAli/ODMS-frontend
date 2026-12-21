@@ -14,7 +14,7 @@ import { BreadcrumbComponent } from 'src/app/shared/components/breadcrumb/breadc
 import { AppDatePipe } from 'src/app/shared/pipes/app-date.pipe';
 import { RoleNamePipe } from 'src/app/shared/pipes/role-name.pipe';
 import { formatApiError } from 'src/app/shared/utils/error.utils';
-import { limitMobileNumber } from 'src/app/shared/utils/validation.utils';
+import {limitMobileNumber,STRONG_PASSWORD_ERROR,STRONG_PASSWORD_PATTERN} from 'src/app/shared/utils/validation.utils';
 
 @Component({
   selector: 'app-user-form',
@@ -44,6 +44,7 @@ export class UserFormComponent implements OnInit, OnDestroy {
   saving = false;
   showPassword = false;
   errorMessage = '';
+  readonly passwordError = STRONG_PASSWORD_ERROR;
 
   private destroy$ = new Subject<void>();
 
@@ -65,7 +66,7 @@ export class UserFormComponent implements OnInit, OnDestroy {
   }
 
   get availableManagers(): CompanyUser[] {
-    return this.managers.filter(m => m.active && (!this.userId || m.id !== this.userId));
+    return this.managers.filter(m => !this.userId || m.id !== this.userId);
   }
 
   ngOnInit(): void {
@@ -78,7 +79,7 @@ export class UserFormComponent implements OnInit, OnDestroy {
         name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(55), Validators.pattern(/\S/)]],
         email: ['', [Validators.required, Validators.email]],
         mobile_number: ['', [Validators.required, Validators.pattern(/^[0-9]{10}$/)]],
-        password: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(20)]],
+        password: ['', [Validators.required, Validators.pattern(STRONG_PASSWORD_PATTERN)]],
         role_id: ['', [Validators.required]],
         manager_id: ['']
       });
@@ -102,7 +103,7 @@ export class UserFormComponent implements OnInit, OnDestroy {
     const roles$ = this.isReadOnly ? of({ success: true, data: [] as RoleItem[], total: 0 }) : this.rolesService.getRoles({ limit: 100, orderBy: 'name' }).pipe(
           catchError(() => of({ success: true, data: [] as RoleItem[], total: 0 }))
         );
-    const managers$ = this.isReadOnly ? of({ success: true, data: [] as CompanyUser[], total: 0 }) : this.usersService.getUsers({ limit: 100, status: 'ACTIVE', orderBy: 'name' }).pipe(
+    const managers$ = this.isReadOnly ? of({ success: true, data: [] as CompanyUser[], total: 0 }) : this.usersService.getUsers({ limit: 100, orderBy: 'name' }).pipe(
           catchError(() => of({ success: true, data: [] as CompanyUser[], total: 0 }))
         );
 

@@ -24,7 +24,7 @@
   </div>
   <div *ngIf="!loadingCompany" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
     <div [ngClass]="mode === 'edit' ? 'max-w-xl' : 'max-w-2xl'"
-      class="mx-auto overflow-hidden rounded-xl border border-slate-200 bg-white">
+      class="mx-auto overflow-visible rounded-xl border border-slate-200 bg-white">
       <form [formGroup]="form" (ngSubmit)="submit()">
         <div class="space-y-6 p-6">
         <div *ngIf="errorMessage"
@@ -51,12 +51,35 @@
                 class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition focus:border-jblue focus:ring-4 focus:ring-jblue/10" />
               <p *ngIf="isInvalid('name')" class="mt-1 text-xs text-jred">Company name is required (min 2 characters).</p>
             </div>
-            <div>
+            <div class="relative">
               <label class="mb-1.5 block text-sm font-medium text-jblue">
                 Address <span class="text-jred">*</span>
               </label>
-              <textarea rows="2" formControlName="address" placeholder="Registered office address"
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition focus:border-jblue focus:ring-4 focus:ring-jblue/10"></textarea>
+              <div class="relative">
+                <input type="text" formControlName="address" autocomplete="off"
+                  placeholder="Start typing address (min 3 characters)..."
+                  (input)="onAddressInput($event)"
+                  (blur)="closeAddressSuggestions()"
+                  (keydown.escape)="closeAddressSuggestions()"
+                  class="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-3.5 pr-10 text-sm text-slate-700 outline-none transition focus:border-jblue focus:ring-4 focus:ring-jblue/10" />
+                <div *ngIf="searchingAddress" class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
+                  <i-lucide name="loader-circle" [size]="16" class="animate-spin"></i-lucide>
+                </div>
+              </div>
+              <div *ngIf="showAddressSuggestions && addressSuggestions.length > 0"
+                class="absolute left-0 right-0 z-30 mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
+                <button *ngFor="let item of addressSuggestions" type="button"
+                  (mousedown)="$event.preventDefault(); selectAddressSuggestion(item)"
+                  class="flex w-full items-start gap-2.5 px-3.5 py-2.5 text-left text-sm transition hover:bg-slate-50">
+                  <i-lucide name="map-pin" [size]="15" class="mt-0.5 shrink-0 text-jred"></i-lucide>
+                  <div class="min-w-0">
+                    <p class="truncate font-medium text-jblue">{{ item.full_address }}</p>
+                    <p *ngIf="item.city || item.pincode" class="text-xs text-slate-400">
+                      {{ item.city }}{{ item.city && item.pincode ? ' · ' : '' }}{{ item.pincode }}
+                    </p>
+                  </div>
+                </button>
+              </div>
               <p *ngIf="isInvalid('address')" class="mt-1 text-xs text-jred">Company address is required (min 2 characters).</p>
             </div>
           </div>
@@ -97,20 +120,20 @@
                 Admin Password <span class="text-jred">*</span>
               </label>
               <div class="relative">
-                <input [type]="showPassword ? 'text' : 'password'" formControlName="admin_password" placeholder="Min. 6 characters"
+                <input [type]="showPassword ? 'text' : 'password'" formControlName="admin_password" placeholder="Enter password"
                   class="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-3.5 pr-11 text-sm text-slate-700 outline-none transition focus:border-jblue focus:ring-4 focus:ring-jblue/10" />
                 <button type="button" (click)="showPassword = !showPassword"
                   class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 hover:text-jblue">
                   <i-lucide [name]="showPassword ? 'eye-closed' : 'eye'" [size]="17"></i-lucide>
                 </button>
               </div>
-              <p *ngIf="isInvalid('admin_password')" class="mt-1 text-xs text-jred">Password must be at least 6 characters.</p>
+              <p *ngIf="isInvalid('admin_password')" class="mt-1 text-xs text-jred">{{ passwordError }}</p>
             </div>
           </div>
         </div>
         <div class="flex justify-end gap-3 border-t border-slate-200 px-6 py-4">
-          <button *ngIf="mode === 'create'" type="button" (click)="resetForm()" [disabled]="saving"
-            class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-jblue transition hover:bg-slate-50">
+          <button *ngIf="mode === 'create'" type="button" (click)="resetForm()" [disabled]="saving || !form.dirty"
+            class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-jblue transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-white">
             Reset
           </button>
           <button type="submit" [disabled]="saving"

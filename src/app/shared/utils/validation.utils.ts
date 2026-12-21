@@ -1,5 +1,9 @@
 import { AbstractControl, FormGroup } from '@angular/forms';
 
+export const STRONG_PASSWORD_PATTERN =/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s]).{6,}$/;
+
+export const STRONG_PASSWORD_ERROR ='Password must be at least 6 characters with 1 uppercase, 1 lowercase, 1 number, and 1 special character.';
+
 /**
  * Sanitizes input event value by allowing only digits and limiting to a maximum length.
  * Extracted from Order Drawer to be reused across all numeric/mobile inputs.
