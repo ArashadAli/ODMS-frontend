@@ -7,11 +7,7 @@ export interface RoleLike {
 export function formatLabel(value?: string | null, fallback = '—'): string {
   const cleaned = (value || '').trim();
   if (!cleaned) return fallback;
-  return cleaned
-    .split('_')
-    .filter(Boolean)
-    .map(w => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ');
+  return cleaned.split('_').filter(Boolean).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 }
 
 export function formatRoleName(

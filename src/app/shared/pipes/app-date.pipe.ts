@@ -14,8 +14,6 @@ export class AppDatePipe implements PipeTransform {
     format: AppDateFormat = 'date',
     fallback = '—'
   ): string {
-    return format === 'datetime'
-      ? formatDateTime(value, fallback)
-      : formatDate(value, fallback);
+    return format === 'datetime' ? formatDateTime(value, fallback) : formatDate(value, fallback);
   }
 }
