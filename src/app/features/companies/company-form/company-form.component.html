@@ -82,6 +82,23 @@
               </div>
               <p *ngIf="isInvalid('address')" class="mt-1 text-xs text-jred">Company address is required (min 2 characters).</p>
             </div>
+            <div>
+              <label class="mb-1.5 block text-sm font-medium text-jblue">
+                City <span class="text-jred">*</span>
+              </label>
+              <input type="text" formControlName="city" placeholder="e.g. Bengaluru"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition focus:border-jblue focus:ring-4 focus:ring-jblue/10" />
+              <p *ngIf="isInvalid('city')" class="mt-1 text-xs text-jred">City is required (min 2 characters).</p>
+            </div>
+            <div>
+              <label class="mb-1.5 block text-sm font-medium text-jblue">
+                Pincode <span class="text-jred">*</span>
+              </label>
+              <input type="text" inputmode="numeric" maxlength="6" formControlName="pincode" placeholder="6-digit pincode"
+                (input)="onPincodeInput($event)"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition focus:border-jblue focus:ring-4 focus:ring-jblue/10" />
+              <p *ngIf="isInvalid('pincode')" class="mt-1 text-xs text-jred">Enter a valid 6-digit pincode.</p>
+            </div>
           </div>
         </div>
         <div *ngIf="mode === 'create'">

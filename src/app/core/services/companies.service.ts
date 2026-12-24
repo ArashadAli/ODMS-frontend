@@ -56,7 +56,10 @@ export class CompaniesService {
     return this.apiService.post<OnboardCompanyResponse>('/companies', payload);
   }
 
-  updateCompany(id: string, payload: { name?: string; address?: string }): Observable<UpdateCompanyResponse> {
+  updateCompany(
+    id: string,
+    payload: { name?: string; address?: string; city?: string; pincode?: string }
+  ): Observable<UpdateCompanyResponse> {
     return this.apiService.patch<UpdateCompanyResponse>(`/companies/${id}`, payload);
   }
 

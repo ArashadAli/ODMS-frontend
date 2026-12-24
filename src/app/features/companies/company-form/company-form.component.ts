@@ -12,7 +12,7 @@ import { CompaniesService } from 'src/app/core/services/companies.service';
 import { CustomToastService } from 'src/app/core/services/toast.service';
 import { BreadcrumbComponent } from 'src/app/shared/components/breadcrumb/breadcrumb.component';
 import { formatApiError } from 'src/app/shared/utils/error.utils';
-import {limitMobileNumber,STRONG_PASSWORD_ERROR,STRONG_PASSWORD_PATTERN} from 'src/app/shared/utils/validation.utils';
+import { limitDigitsInput, limitMobileNumber, STRONG_PASSWORD_ERROR, STRONG_PASSWORD_PATTERN } from 'src/app/shared/utils/validation.utils';
 
 @Component({
   selector: 'app-company-form',
@@ -56,13 +56,17 @@ export class CompanyFormComponent implements OnInit, OnDestroy {
     if (this.mode === 'edit' && this.companyId) {
       this.form = this.fb.group({
         name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
-        address: ['', [Validators.required, Validators.minLength(2), Validators.pattern(/\S/)]]
+        address: ['', [Validators.required, Validators.minLength(2), Validators.pattern(/\S/)]],
+        city: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100), Validators.pattern(/\S/)]],
+        pincode: ['', [Validators.required, Validators.pattern(/^[0-9]{6}$/)]]
       });
       this.loadCompany(this.companyId);
     } else {
       this.form = this.fb.group({
         name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
         address: ['', [Validators.required, Validators.minLength(2), Validators.pattern(/\S/)]],
+        city: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100), Validators.pattern(/\S/)]],
+        pincode: ['', [Validators.required, Validators.pattern(/^[0-9]{6}$/)]],
         admin_name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(55)]],
         admin_email: ['', [Validators.required, Validators.email]],
         admin_mobile: ['', [Validators.required, Validators.pattern(/^[0-9]{10}$/)]],
@@ -109,7 +113,9 @@ export class CompanyFormComponent implements OnInit, OnDestroy {
           this.company = company;
           this.form.patchValue({
             name: company.name || '',
-            address: company.address || ''
+            address: company.address || '',
+            city: company.city || '',
+            pincode: company.pincode || ''
           });
         },
         error: () => {
@@ -128,14 +134,24 @@ export class CompanyFormComponent implements OnInit, OnDestroy {
     limitMobileNumber(event, this.form.get('admin_mobile'));
   }
 
+  onPincodeInput(event: Event): void {
+    limitDigitsInput(event, this.form.get('pincode'), 6);
+  }
+
   onAddressInput(event: Event): void {
     const value = (event.target as HTMLInputElement)?.value || '';
     this.addressSearch$.next(value);
   }
 
   selectAddressSuggestion(item: AddressSuggestion): void {
-    this.form.patchValue({ address: item.full_address });
+    this.form.patchValue({
+      address: item.full_address,
+      city: item.city || '',
+      pincode: item.pincode || ''
+    });
     this.form.get('address')?.markAsDirty();
+    if (item.city) this.form.get('city')?.markAsDirty();
+    if (item.pincode) this.form.get('pincode')?.markAsDirty();
     this.addressSuggestions = [];
     this.showAddressSuggestions = false;
   }
@@ -152,6 +168,8 @@ export class CompanyFormComponent implements OnInit, OnDestroy {
     this.form.reset({
       name: '',
       address: '',
+      city: '',
+      pincode: '',
       admin_name: '',
       admin_email: '',
       admin_mobile: '',
@@ -174,7 +192,9 @@ export class CompanyFormComponent implements OnInit, OnDestroy {
       this.companiesService
         .updateCompany(this.companyId, {
           name: raw.name.trim(),
-          address: raw.address.trim()
+          address: raw.address.trim(),
+          city: raw.city.trim(),
+          pincode: raw.pincode.trim()
         })
         .pipe(takeUntil(this.destroy$), finalize(() => (this.saving = false)))
         .subscribe({
@@ -191,6 +211,8 @@ export class CompanyFormComponent implements OnInit, OnDestroy {
         .createCompany({
           name: raw.name.trim(),
           address: raw.address.trim(),
+          city: raw.city.trim(),
+          pincode: raw.pincode.trim(),
           users: [
             {
               name: raw.admin_name.trim(),

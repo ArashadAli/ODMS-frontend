@@ -3,6 +3,8 @@ export interface Company {
   name: string;
   code: string;
   address: string;
+  city: string;
+  pincode: string;
   is_active: boolean;
   created_by?: string | null;
   created_on?: string;
@@ -25,6 +27,8 @@ export interface OnboardCompanyAdminPayload {
 export interface OnboardCompanyPayload {
   name: string;
   address: string;
+  city: string;
+  pincode: string;
   users: OnboardCompanyAdminPayload[];
 }
 
